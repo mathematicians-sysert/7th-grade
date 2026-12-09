@@ -320,7 +320,7 @@
   <div class="container">
     <div class="header">
       <h1>📝 Буквенные выражения</h1>
-      <p>Рабочий лист • Раскрытие скобок и приведение подобных • 6 класс</p>
+      <p>Рабочий лист • Раскрытие скобок и приведение подобных • 7 класс</p>
       <div class="timer" id="timer" style="display:none;">⏱ <span id="timerValue">00:00</span></div>
     </div>
     <div class="progress-wrap" id="progressWrap" style="display:none;">
