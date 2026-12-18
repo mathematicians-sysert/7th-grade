@@ -4,7 +4,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Рабочий лист: Буквенные выражения — 7 класс</title>
+<title>Рабочий лист: Линейные уравнения — 7 класс</title>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/fontsource/fonts/inter@latest/latin-400-normal.css">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/fontsource/fonts/inter@latest/latin-700-normal.css">
 <style>
@@ -84,50 +84,26 @@
   }
   .q-text {
     font-size: 17px;
-    line-height: 1.5;
-    margin-bottom: 10px;
-    font-weight: 600;
+    line-height: 1.6;
+    margin-bottom: 14px;
+    font-weight: 500;
+    color: #2d3748;
   }
-  .q-expression {
+  .q-task {
     background: #f7fafc;
     border-left: 4px solid #667eea;
     padding: 14px 18px;
     border-radius: 8px;
-    font-size: 20px;
-    font-family: 'Cambria Math', 'Times New Roman', serif;
-    font-style: italic;
+    font-size: 15px;
     margin: 12px 0 18px;
     color: #2d3748;
-    letter-spacing: 1px;
+    font-weight: 600;
   }
   .q-hint {
     font-size: 13px;
     color: #718096;
     margin-bottom: 16px;
     font-style: italic;
-  }
-  .options { display: flex; flex-direction: column; gap: 10px; }
-  .option {
-    background: #f7fafc;
-    border: 2px solid #e2e8f0;
-    padding: 14px 18px;
-    border-radius: 12px;
-    cursor: pointer;
-    transition: all 0.2s;
-    font-size: 16px;
-    text-align: left;
-    font-family: 'Cambria Math', 'Times New Roman', serif;
-    font-style: italic;
-  }
-  .option:hover {
-    border-color: #667eea;
-    background: #edf2ff;
-    transform: translateX(4px);
-  }
-  .option.selected {
-    border-color: #667eea;
-    background: #edf2ff;
-    font-weight: 600;
   }
   .input-answer {
     width: 100%;
@@ -138,9 +114,11 @@
     font-family: inherit;
     transition: border-color 0.2s;
   }
-  .input-answer:focus {
-    outline: none;
-    border-color: #667eea;
+  .input-answer:focus { outline: none; border-color: #667eea; }
+  .input-hint {
+    font-size: 12px;
+    color: #718096;
+    margin-top: 6px;
   }
   .btn-row {
     display: flex;
@@ -180,7 +158,7 @@
     padding: 16px 20px;
     border-radius: 12px;
     font-size: 14px;
-    line-height: 1.5;
+    line-height: 1.6;
     animation: fadeIn 0.3s;
   }
   .feedback.correct {
@@ -194,6 +172,15 @@
     border-left: 4px solid #e53e3e;
   }
   .feedback strong { display: block; margin-bottom: 6px; font-size: 15px; }
+  .feedback .equation {
+    display: inline-block;
+    background: rgba(255,255,255,0.6);
+    padding: 4px 10px;
+    border-radius: 6px;
+    font-family: 'Cambria Math', 'Times New Roman', serif;
+    font-style: italic;
+    margin: 4px 0;
+  }
   .result { text-align: center; animation: fadeIn 0.5s; }
   .result-emoji { font-size: 72px; margin-bottom: 10px; }
   .result-title {
@@ -264,10 +251,7 @@
     font-family: inherit;
     transition: border-color 0.2s;
   }
-  .form-group input:focus {
-    outline: none;
-    border-color: #667eea;
-  }
+  .form-group input:focus { outline: none; border-color: #667eea; }
   .form-error {
     color: #e53e3e;
     font-size: 13px;
@@ -298,7 +282,6 @@
     line-height: 1.6;
   }
   .success-notice strong { display: block; margin-bottom: 6px; }
-  .success-notice a { color: #2f855a; font-weight: 700; }
   .timer {
     display: inline-block;
     background: rgba(255,255,255,0.2);
@@ -312,20 +295,19 @@
     .header, .content, .progress-wrap { padding-left: 20px; padding-right: 20px; }
     .header h1 { font-size: 20px; }
     .q-text { font-size: 16px; }
-    .q-expression { font-size: 18px; }
   }
 </style>
 </head>
 <body>
   <div class="container">
     <div class="header">
-      <h1>📝 Буквенные выражения</h1>
-      <p>Рабочий лист • Раскрытие скобок и приведение подобных • 7 класс</p>
+      <h1>📊 Задачи на составление линейных уравнений</h1>
+      <p>Рабочий лист • 7 класс • 10 задач</p>
       <div class="timer" id="timer" style="display:none;">⏱ <span id="timerValue">00:00</span></div>
     </div>
     <div class="progress-wrap" id="progressWrap" style="display:none;">
       <div class="progress-info">
-        <span id="progressText">Задание 1 из 10</span>
+        <span id="progressText">Задача 1 из 10</span>
         <span id="scoreText">Баллы: 0</span>
       </div>
       <div class="progress-bar"><div class="progress-fill" id="progressFill"></div></div>
@@ -338,29 +320,6 @@
 function randInt(min, max) {
   return Math.floor(Math.random() * (max - min + 1)) + min;
 }
-function shuffle(arr) {
-  const a = [...arr];
-  for (let i = a.length - 1; i > 0; i--) {
-    const j = Math.floor(Math.random() * (i + 1));
-    [a[i], a[j]] = [a[j], a[i]];
-  }
-  return a;
-}
-function uniqueOptions(correct, wrongPool, count = 3) {
-  const set = new Set([String(correct)]);
-  const shuffled = shuffle(wrongPool);
-  for (const w of shuffled) {
-    if (set.size >= count + 1) break;
-    if (String(w) !== String(correct)) set.add(String(w));
-  }
-  let extra = 1;
-  while (set.size < count + 1) {
-    const cand = `${correct} + ${extra}`;
-    if (!set.has(cand)) set.add(cand);
-    extra++;
-  }
-  return shuffle([...set]);
-}
 function formatTime(seconds) {
   const m = Math.floor(seconds / 60).toString().padStart(2, '0');
   const s = (seconds % 60).toString().padStart(2, '0');
@@ -370,243 +329,211 @@ function formatDateTime(d) {
   const pad = n => n.toString().padStart(2, '0');
   return `${pad(d.getDate())}.${pad(d.getMonth()+1)}.${d.getFullYear()} ${pad(d.getHours())}:${pad(d.getMinutes())}:${pad(d.getSeconds())}`;
 }
-// Форматирование коэффициента перед переменной
-function fmtCoef(c, v, first = false) {
-  if (c === 0) return '';
-  const absC = Math.abs(c);
-  const sign = c < 0 ? '−' : (first ? '' : '+ ');
-  const coefStr = absC === 1 ? '' : String(absC);
-  return `${sign}${coefStr}${v}`;
-}
-// Форматирование линейного выражения ax + b
-function fmtLinear(a, b, v = 'x') {
-  let result = '';
-  if (a !== 0) result += fmtCoef(a, v, true);
-  if (b !== 0) {
-    if (result === '') result += (b < 0 ? '−' + Math.abs(b) : String(b));
-    else result += ' ' + (b < 0 ? '− ' + Math.abs(b) : '+ ' + b);
-  }
-  if (result === '') result = '0';
-  return result;
-}
 
-// ============ ГЕНЕРАТОР ЗАДАНИЙ ============
+// ============ ГЕНЕРАТОР ЗАДАЧ ============
 function generateQuestions() {
   const questions = [];
 
-  // ---------- Q1: Раскрыть скобки a(b + c) ----------
-  const a1 = randInt(2, 6) * (Math.random() < 0.5 ? 1 : -1);
-  const b1 = randInt(1, 7);
-  const c1 = randInt(1, 7);
-  const ab1 = a1 * b1;
-  const ac1 = a1 * c1;
-  const correct1 = `${fmtCoef(ab1, 'x', true)} ${ac1 >= 0 ? '+ ' + ac1 : '− ' + Math.abs(ac1)}`.trim();
-  const wrong1 = [
-    `${fmtCoef(ab1, 'x', true)} ${ac1 >= 0 ? '+ ' + (ac1+1) : '− ' + (Math.abs(ac1)+1)}`.trim(),
-    `${fmtCoef(ab1+1, 'x', true)} ${ac1 >= 0 ? '+ ' + ac1 : '− ' + Math.abs(ac1)}`.trim(),
-    `${fmtCoef(-ab1, 'x', true)} ${ac1 >= 0 ? '+ ' + ac1 : '− ' + Math.abs(ac1)}`.trim()
-  ];
-  const sign1 = c1 >= 0 ? '+' : '−';
-  const absC1 = Math.abs(c1);
+  // ---------- Q1: Два числа, одно больше другого ----------
+  const diff1 = randInt(3, 12);
+  const sum1 = randInt(3, 8) * 2 + diff1; // чтобы x был целым
+  // x + (x + diff1) = sum1 → 2x = sum1 - diff1 → x = (sum1 - diff1)/2
+  const x1 = (sum1 - diff1) / 2;
   questions.push({
-    type: 'choice',
-    topic: 'Раскрытие скобок',
-    text: 'Раскрой скобки:',
-    expression: `${a1 < 0 ? '(' + a1 + ')' : a1} · (x ${sign1} ${absC1})`,
-    options: uniqueOptions(correct1, wrong1, 3),
-    correct: correct1,
-    explanation: `Раскрываем скобки: ${a1} · x ${sign1} ${a1} · ${absC1} = ${fmtCoef(ab1, 'x', true)} ${ac1 >= 0 ? '+ ' + ac1 : '− ' + Math.abs(ac1)}.`
+    topic: 'Числа',
+    text: `Сумма двух чисел равна ${sum1}. Одно из них на ${diff1} больше другого.`,
+    task: `Найди меньшее число.`,
+    hint: `Обозначь меньшее число за x, тогда большее — x + ${diff1}.`,
+    correct: String(x1),
+    equation: `x + (x + ${diff1}) = ${sum1}  →  2x = ${sum1 - diff1}  →  x = ${x1}`,
+    explanation: `Пусть меньшее число — x, тогда большее — x + ${diff1}. Сумма: x + (x + ${diff1}) = ${sum1}. Решаем: 2x + ${diff1} = ${sum1}, 2x = ${sum1 - diff1}, x = ${x1}. Ответ: ${x1}.`
   });
 
-  // ---------- Q2: Раскрыть скобки с минусом: -(ax - b) ----------
-  const a2 = randInt(2, 7);
-  const b2 = randInt(1, 9);
-  const correct2 = `${fmtCoef(-a2, 'x', true)} + ${b2}`;
-  const wrong2 = [
-    `${fmtCoef(-a2, 'x', true)} − ${b2}`,
-    `${fmtCoef(a2, 'x', true)} − ${b2}`,
-    `${fmtCoef(a2, 'x', true)} + ${b2}`
-  ];
-  questions.push({
-    type: 'choice',
-    topic: 'Раскрытие скобок',
-    text: 'Раскрой скобки, меняя знаки:',
-    expression: `−(${a2}x − ${b2})`,
-    options: uniqueOptions(correct2, wrong2, 3),
-    correct: correct2,
-    explanation: `Минус перед скобками меняет знаки: −${a2}x + ${b2} = ${correct2}.`
-  });
-
-  // ---------- Q3: Привести подобные слагаемые ----------
-  const c3a = randInt(2, 9);
-  const c3b = randInt(2, 9);
-  const c3c = randInt(1, 6);
-  const sum3 = c3a + c3b - c3c;
-  const correct3 = fmtLinear(sum3, 0);
-  const wrong3 = [
-    fmtLinear(sum3 + 1, 0),
-    fmtLinear(sum3 - 1, 0),
-    fmtLinear(c3a + c3b + c3c, 0)
-  ];
-  questions.push({
-    type: 'choice',
-    topic: 'Подобные слагаемые',
-    text: 'Приведи подобные слагаемые:',
-    expression: `${c3a}x + ${c3b}x − ${c3c}x`,
-    options: uniqueOptions(correct3, wrong3, 3),
-    correct: correct3,
-    explanation: `Складываем коэффициенты при x: ${c3a} + ${c3b} − ${c3c} = ${sum3}. Ответ: ${correct3}.`
-  });
-
-  // ---------- Q4: Упростить: a(x + b) + cx ----------
-  const a4 = randInt(2, 5);
-  const b4 = randInt(1, 6);
-  const c4 = randInt(1, 7);
-  const xCoef4 = a4 + c4;
-  const const4 = a4 * b4;
-  const correct4 = fmtLinear(xCoef4, const4);
-  const wrong4 = [
-    fmtLinear(xCoef4 + 1, const4),
-    fmtLinear(xCoef4, const4 + 1),
-    fmtLinear(a4 * c4, const4)
-  ];
-  questions.push({
-    type: 'choice',
-    topic: 'Упрощение',
-    text: 'Упрости выражение:',
-    expression: `${a4}(x + ${b4}) + ${c4}x`,
-    options: uniqueOptions(correct4, wrong4, 3),
-    correct: correct4,
-    explanation: `Раскрываем: ${a4}x + ${a4*b4} + ${c4}x. Приводим подобные: (${a4}+${c4})x + ${a4*b4} = ${correct4}.`
-  });
-
-  // ---------- Q5: Упростить: ax - (bx - c) ----------
-  const a5 = randInt(5, 12);
-  const b5 = randInt(2, a5 - 1);
-  const c5 = randInt(1, 8);
-  const xCoef5 = a5 - b5;
-  const correct5 = fmtLinear(xCoef5, c5);
-  const wrong5 = [
-    fmtLinear(xCoef5, -c5),
-    fmtLinear(a5 + b5, c5),
-    fmtLinear(xCoef5 + 1, c5)
-  ];
-  questions.push({
-    type: 'choice',
-    topic: 'Упрощение',
-    text: 'Упрости выражение:',
-    expression: `${a5}x − (${b5}x − ${c5})`,
-    options: uniqueOptions(correct5, wrong5, 3),
-    correct: correct5,
-    explanation: `Раскрываем скобки (минус меняет знаки): ${a5}x − ${b5}x + ${c5} = ${correct5}.`
-  });
-
-  // ---------- Q6: Найти значение выражения 1 ----------
-  const a6 = randInt(2, 7);
-  const b6 = randInt(1, 9);
-  const xVal6 = randInt(2, 8);
-  const ans6 = a6 * xVal6 + b6;
-  questions.push({
-    type: 'input',
-    topic: 'Значение выражения',
-    text: `Найди значение выражения при ${xVal6 === 1 ? '' : ''}x = ${xVal6}:`,
-    expression: `${a6}x + ${b6}`,
-    hint: `Подставь x = ${xVal6} и вычисли.`,
-    correct: String(ans6),
-    explanation: `Подставляем: ${a6} · ${xVal6} + ${b6} = ${a6*xVal6} + ${b6} = ${ans6}.`
-  });
-
-  // ---------- Q7: Раскрыть: -k(ax - b) ----------
-  const k7 = randInt(2, 5);
-  const a7 = randInt(2, 6);
-  const b7 = randInt(1, 7);
-  const ab7 = -k7 * a7;
-  const kb7 = k7 * b7;
-  const correct7 = `${fmtCoef(ab7, 'x', true)} + ${kb7}`;
-  const wrong7 = [
-    `${fmtCoef(ab7, 'x', true)} − ${kb7}`,
-    `${fmtCoef(-ab7, 'x', true)} + ${kb7}`,
-    `${fmtCoef(ab7, 'x', true)} + ${kb7 + 1}`
-  ];
-  questions.push({
-    type: 'choice',
-    topic: 'Раскрытие скобок',
-    text: 'Раскрой скобки:',
-    expression: `−${k7}(${a7}x − ${b7})`,
-    options: uniqueOptions(correct7, wrong7, 3),
-    correct: correct7,
-    explanation: `Умножаем −${k7} на каждое слагаемое: −${k7}·${a7}x = ${ab7}x, −${k7}·(−${b7}) = +${kb7}. Ответ: ${correct7}.`
-  });
-
-  // ---------- Q8: Привести подобные с несколькими переменными ----------
-  const c8a = randInt(2, 8);
-  const c8b = randInt(1, 6);
-  const c8c = randInt(2, 7);
-  const c8d = randInt(1, 5);
-  const sumX8 = c8a - c8b;
-  const sumY8 = c8c - c8d;
-  let correct8 = '';
-  if (sumX8 !== 0 && sumY8 !== 0) {
-    correct8 = `${fmtCoef(sumX8, 'x', true)} ${sumY8 >= 0 ? '+ ' + (sumY8 === 1 ? '' : sumY8) + 'y' : '− ' + (sumY8 === -1 ? '' : Math.abs(sumY8)) + 'y'}`;
-  } else if (sumX8 !== 0) {
-    correct8 = fmtCoef(sumX8, 'x', true);
-  } else {
-    correct8 = fmtCoef(sumY8, 'y', true);
+  // ---------- Q2: Возраст ----------
+  const ageNow2 = randInt(8, 14);
+  const ageParent2 = ageNow2 + randInt(20, 30);
+  const years2 = randInt(3, 8);
+  // Через years2 лет: (ageNow2 + years2) и (ageParent2 + years2)
+  // Задача: "Сейчас отец в K раз старше сына. Через N лет...". Упростим:
+  // "Отцу сейчас X лет, сыну Y лет. Через сколько лет отец будет в K раз старше сына?"
+  // Упростим задачу:
+  const sonAge2 = randInt(6, 12);
+  const fatherAge2 = sonAge2 + randInt(22, 28);
+  const inYears2 = randInt(2, 6);
+  const sonInYears = sonAge2 + inYears2;
+  const fatherInYears = fatherAge2 + inYears2;
+  // Во сколько раз: fatherInYears / sonInYears — должно быть целым
+  // Подбираем:
+  let sonA2 = randInt(4, 8);
+  let yearsA2 = randInt(2, 6);
+  let ratioA2 = randInt(2, 3);
+  let fatherA2 = ratioA2 * (sonA2 + yearsA2) - yearsA2;
+  if (fatherA2 - sonA2 < 18 || fatherA2 - sonA2 > 40) {
+    sonA2 = 6; yearsA2 = 4; ratioA2 = 2; fatherA2 = 2 * 10 - 4 = 16; // нет, пересчитаем
+    sonA2 = 8; yearsA2 = 4; ratioA2 = 2; fatherA2 = 2 * 12 - 4 = 20; // всё ещё мало
+    sonA2 = 10; yearsA2 = 5; ratioA2 = 2; fatherA2 = 2 * 15 - 5 = 25; // нормально
   }
-  correct8 = correct8.trim();
-  const wrong8 = [
-    `${fmtCoef(sumX8+1, 'x', true)} ${sumY8 >= 0 ? '+ ' + Math.abs(sumY8) + 'y' : '− ' + Math.abs(sumY8) + 'y'}`.trim(),
-    `${fmtCoef(sumX8, 'x', true)} ${sumY8 >= 0 ? '+ ' + (Math.abs(sumY8)+1) + 'y' : '− ' + (Math.abs(sumY8)+1) + 'y'}`.trim(),
-    `${fmtCoef(c8a + c8b, 'x', true)} ${sumY8 >= 0 ? '+ ' + Math.abs(sumY8) + 'y' : '− ' + Math.abs(sumY8) + 'y'}`.trim()
-  ];
+  // Задача: "Сыну сейчас 10 лет, отцу 25. Через сколько лет отец будет в 2 раза старше сына?"
+  // (25 + x) = 2(10 + x) → 25 + x = 20 + 2x → x = 5
+  const x2 = fatherA2 - 2 * sonA2;
   questions.push({
-    type: 'choice',
-    topic: 'Подобные слагаемые',
-    text: 'Приведи подобные слагаемые:',
-    expression: `${c8a}x − ${c8b}x + ${c8c}y − ${c8d}y`,
-    options: uniqueOptions(correct8, wrong8, 3),
-    correct: correct8,
-    explanation: `При x: ${c8a} − ${c8b} = ${sumX8}. При y: ${c8c} − ${c8d} = ${sumY8}. Ответ: ${correct8}.`
+    topic: 'Возраст',
+    text: `Сыну сейчас ${sonA2} лет, отцу — ${fatherA2} лет.`,
+    task: `Через сколько лет отец будет вдвое старше сына?`,
+    hint: `Обозначь число лет за x. Через x лет сыну будет (${sonA2} + x), отцу — (${fatherA2} + x).`,
+    correct: String(x2),
+    equation: `${fatherA2} + x = 2 · (${sonA2} + x)  →  x = ${x2}`,
+    explanation: `Пусть через x лет. Тогда отцу будет ${fatherA2} + x, сыну — ${sonA2} + x. Уравнение: ${fatherA2} + x = 2(${sonA2} + x). Решаем: ${fatherA2} + x = ${2*sonA2} + 2x, x = ${fatherA2 - 2*sonA2}. Ответ: через ${x2} ${x2 === 1 ? 'год' : (x2 < 5 ? 'года' : 'лет')}.`
   });
 
-  // ---------- Q9: Упростить: a(x - b) - c(x + d) ----------
-  const a9 = randInt(3, 7);
-  const b9 = randInt(1, 5);
-  const c9 = randInt(2, a9 - 1);
-  const d9 = randInt(1, 5);
-  const xCoef9 = a9 - c9;
-  const const9 = -a9 * b9 - c9 * d9;
-  const correct9 = fmtLinear(xCoef9, const9);
-  const wrong9 = [
-    fmtLinear(xCoef9, -const9),
-    fmtLinear(xCoef9 + 1, const9),
-    fmtLinear(a9 + c9, const9)
-  ];
+  // ---------- Q3: Периметр треугольника ----------
+  const side3 = randInt(4, 10);
+  const mult3 = randInt(2, 3);
+  const add3 = randInt(1, 5);
+  // Стороны: x, kx, kx + a. Периметр P = x + kx + kx + a = (2k+1)x + a
+  const P3 = (2 * mult3 + 1) * side3 + add3;
   questions.push({
-    type: 'choice',
-    topic: 'Упрощение',
-    text: 'Упрости выражение:',
-    expression: `${a9}(x − ${b9}) − ${c9}(x + ${d9})`,
-    options: uniqueOptions(correct9, wrong9, 3),
-    correct: correct9,
-    explanation: `Раскрываем: ${a9}x − ${a9*b9} − ${c9}x − ${c9*d9}. Приводим: (${a9}−${c9})x + (−${a9*b9}−${c9*d9}) = ${correct9}.`
+    topic: 'Геометрия',
+    text: `Периметр треугольника равен ${P3} см. Одна сторона равна x см, вторая — в ${mult3} раза больше первой, а третья на ${add3} см больше второй.`,
+    task: `Найди длину первой стороны (в см).`,
+    hint: `Запиши периметр: x + ${mult3}x + (${mult3}x + ${add3}) = ${P3}.`,
+    correct: String(side3),
+    equation: `x + ${mult3}x + (${mult3}x + ${add3}) = ${P3}  →  x = ${side3}`,
+    explanation: `Стороны: x, ${mult3}x, ${mult3}x + ${add3}. Периметр: x + ${mult3}x + ${mult3}x + ${add3} = ${P3}. Получаем: ${2*mult3+1}x + ${add3} = ${P3}, ${2*mult3+1}x = ${P3 - add3}, x = ${side3} см.`
   });
 
-  // ---------- Q10: Найти значение выражения с двумя переменными ----------
-  const a10 = randInt(2, 5);
-  const b10 = randInt(1, 4);
-  const c10 = randInt(1, 6);
-  const xVal10 = randInt(2, 6);
-  const yVal10 = randInt(2, 6);
-  const ans10 = a10 * xVal10 - b10 * yVal10 + c10;
+  // ---------- Q4: Движение навстречу ----------
+  const v4a = randInt(40, 80);
+  const v4b = randInt(30, 70);
+  const t4 = randInt(2, 5);
+  const S4 = (v4a + v4b) * t4;
   questions.push({
-    type: 'input',
-    topic: 'Значение выражения',
-    text: `Найди значение выражения при x = ${xVal10}, y = ${yVal10}:`,
-    expression: `${a10}x − ${b10}y + ${c10}`,
-    hint: `Подставь x = ${xVal10}, y = ${yVal10} и вычисли.`,
-    correct: String(ans10),
-    explanation: `Подставляем: ${a10}·${xVal10} − ${b10}·${yVal10} + ${c10} = ${a10*xVal10} − ${b10*yVal10} + ${c10} = ${ans10}.`
+    topic: 'Движение',
+    text: `Из двух городов, расстояние между которыми ${S4} км, одновременно навстречу друг другу выехали два автомобиля. Скорость первого — ${v4a} км/ч, скорость второго — ${v4b} км/ч.`,
+    task: `Через сколько часов они встретятся?`,
+    hint: `Скорость сближения: ${v4a} + ${v4b} км/ч. Время = расстояние ÷ скорость сближения.`,
+    correct: String(t4),
+    equation: `(${v4a} + ${v4b}) · x = ${S4}  →  x = ${t4}`,
+    explanation: `Пусть через x часов. Первый проедет ${v4a}x км, второй — ${v4b}x км. Вместе: ${v4a}x + ${v4b}x = ${S4}. Получаем: ${v4a + v4b}x = ${S4}, x = ${t4} ч.`
+  });
+
+  // ---------- Q5: Покупки ----------
+  const priceA5 = randInt(20, 80);
+  const priceB5 = priceA5 + randInt(10, 40);
+  const countA5 = randInt(2, 5);
+  const countB5 = randInt(2, 5);
+  const total5 = priceA5 * countA5 + priceB5 * countB5;
+  // Задача: "Купили N штук по цене x и M штук по цене (x+a). Всего заплатили S. Найди x."
+  // x*countA5 + (x+diff)*countB5 = total5
+  // x*(countA5+countB5) + diff*countB5 = total5
+  const diff5 = priceB5 - priceA5;
+  const x5 = (total5 - diff5 * countB5) / (countA5 + countB5);
+  // Переформулируем для ясности
+  const totalCost5 = priceA5 * countA5 + priceB5 * countB5;
+  questions.push({
+    topic: 'Покупки',
+    text: `Купили ${countA5} тетрадей по ${priceA5} рублей и ${countB5} тетрадей по ${priceB5} рублей.`,
+    task: `Сколько всего рублей заплатили за покупку?`,
+    hint: `Стоимость = цена × количество. Сложи две стоимости.`,
+    correct: String(totalCost5),
+    equation: `${priceA5} · ${countA5} + ${priceB5} · ${countB5} = ${totalCost5}`,
+    explanation: `${countA5} тетрадей по ${priceA5} руб. = ${priceA5*countA5} руб. ${countB5} тетрадей по ${priceB5} руб. = ${priceB5*countB5} руб. Всего: ${priceA5*countA5} + ${priceB5*countB5} = ${totalCost5} руб.`
+  });
+
+  // ---------- Q6: Распределение (в двух корзинах) ----------
+  const total6 = randInt(5, 15) * 4;
+  const more6 = randInt(4, 12);
+  const x6 = (total6 - more6) / 2;
+  questions.push({
+    topic: 'Распределение',
+    text: `В двух корзинах ${total6} яблок. В первой корзине на ${more6} яблок больше, чем во второй.`,
+    task: `Сколько яблок во второй корзине?`,
+    hint: `Обозначь количество яблок во второй корзине за x, тогда в первой — x + ${more6}.`,
+    correct: String(x6),
+    equation: `x + (x + ${more6}) = ${total6}  →  x = ${x6}`,
+    explanation: `Пусть во второй корзине x яблок, тогда в первой — x + ${more6}. Всего: x + (x + ${more6}) = ${total6}. Решаем: 2x + ${more6} = ${total6}, 2x = ${total6 - more6}, x = ${x6}.`
+  });
+
+  // ---------- Q7: Движение по реке ----------
+  const ownSpeed7 = randInt(12, 20);
+  const riverSpeed7 = randInt(2, 4);
+  const tDown7 = randInt(2, 4);
+  const tUp7 = randInt(3, 6);
+  const distDown7 = (ownSpeed7 + riverSpeed7) * tDown7;
+  const distUp7 = (ownSpeed7 - riverSpeed7) * tUp7;
+  // Задача: "Лодка плыла по течению t1 часов и против t2 часов. Общее расстояние S. Найди собственную скорость."
+  // v_по_теч = x + river, v_против = x - river
+  // (x + river)*tDown + (x - river)*tUp = S
+  // x*(tDown + tUp) + river*(tDown - tUp) = S
+  const S7 = distDown7 + distUp7;
+  const x7 = (S7 - riverSpeed7 * (tDown7 - tUp7)) / (tDown7 + tUp7);
+  questions.push({
+    topic: 'Движение по реке',
+    text: `Лодка плыла ${tDown7} ч по течению реки и ${tUp7} ч против течения. Всего она прошла ${S7} км. Скорость течения — ${riverSpeed7} км/ч.`,
+    task: `Найди собственную скорость лодки (в км/ч).`,
+    hint: `Скорость по течению: x + ${riverSpeed7}, против течения: x − ${riverSpeed7}.`,
+    correct: String(x7),
+    equation: `(${tDown7})(x + ${riverSpeed7}) + (${tUp7})(x − ${riverSpeed7}) = ${S7}  →  x = ${x7}`,
+    explanation: `Пусть собственная скорость x. По течению: (x+${riverSpeed7})·${tDown7}, против: (x−${riverSpeed7})·${tUp7}. Уравнение: ${tDown7}(x+${riverSpeed7}) + ${tUp7}(x−${riverSpeed7}) = ${S7}. Раскрываем: ${tDown7}x + ${tDown7*riverSpeed7} + ${tUp7}x − ${tUp7*riverSpeed7} = ${S7}. Получаем: ${tDown7+tUp7}x + ${tDown7*riverSpeed7 - tUp7*riverSpeed7} = ${S7}, x = ${x7} км/ч.`
+  });
+
+  // ---------- Q8: Книга / страницы ----------
+  const pagesDay1_8 = randInt(20, 50);
+  const mult8 = randInt(2, 3);
+  const add8 = randInt(5, 15);
+  const pagesDay2_8 = pagesDay1_8 * mult8;
+  const pagesDay3_8 = pagesDay2_8 + add8;
+  const totalPages8 = pagesDay1_8 + pagesDay2_8 + pagesDay3_8;
+  questions.push({
+    topic: 'Книга',
+    text: `Ученик прочитал книгу за 3 дня. В первый день он прочитал в ${mult8} раз меньше, чем во второй, а в третий — на ${add8} страниц больше, чем во второй. Всего в книге ${totalPages8} страниц.`,
+    task: `Сколько страниц ученик прочитал в первый день?`,
+    hint: `Обозначь страницы первого дня за x. Второй день — ${mult8}x, третий — ${mult8}x + ${add8}.`,
+    correct: String(pagesDay1_8),
+    equation: `x + ${mult8}x + (${mult8}x + ${add8}) = ${totalPages8}  →  x = ${pagesDay1_8}`,
+    explanation: `Пусть в первый день x страниц, во второй — ${mult8}x, в третий — ${mult8}x + ${add8}. Всего: x + ${mult8}x + ${mult8}x + ${add8} = ${totalPages8}. Получаем: ${1+2*mult8}x + ${add8} = ${totalPages8}, ${1+2*mult8}x = ${totalPages8 - add8}, x = ${pagesDay1_8}.`
+  });
+
+  // ---------- Q9: Работа двух рабочих ----------
+  const detailA9 = randInt(3, 7);
+  const detailB9 = detailA9 + randInt(2, 5);
+  const hours9 = randInt(4, 8);
+  const total9 = (detailA9 + detailB9) * hours9;
+  questions.push({
+    topic: 'Работа',
+    text: `Два рабочего за ${hours9} часов вместе изготовили ${total9} деталей. Первый рабочий за час делает ${detailA9} деталей.`,
+    task: `Сколько деталей в час делает второй рабочий?`,
+    hint: `Обозначь производительность второго рабочего за x. За ${hours9} ч первый сделал ${detailA9}·${hours9}, второй — ${hours9}x.`,
+    correct: String(detailB9),
+    equation: `${detailA9} · ${hours9} + x · ${hours9} = ${total9}  →  x = ${detailB9}`,
+    explanation: `Пусть второй делает x деталей в час. За ${hours9} ч первый сделал ${detailA9}·${hours9} = ${detailA9*hours9} деталей, второй — ${hours9}x. Всего: ${detailA9*hours9} + ${hours9}x = ${total9}. Решаем: ${hours9}x = ${total9 - detailA9*hours9}, x = ${detailB9} дет./ч.`
+  });
+
+  // ---------- Q10: Проценты / части ----------
+  // В двух бочках вода. В первой — x л, во второй — в K раз больше. После того как из первой отлили N л, а во вторую добавили M л, воды стало поровну.
+  const x10 = randInt(10, 30);
+  const k10 = randInt(2, 3);
+  const y10 = k10 * x10;
+  const poured10 = randInt(2, 6);
+  const added10 = randInt(2, 6);
+  // x - poured = y + added — должно быть равенство
+  // x - poured = kx + added → x - kx = poured + added → x(1-k) = poured + added
+  // Это отрицательно. Переформулируем:
+  // "В двух бочках было x и y литров. Из первой отлили N, во вторую добавили M, стало поровну."
+  // x - N = y + M → x - y = N + M
+  // Пусть x = y + (N+M). Возьмём y = randInt(15, 40), N = randInt(5, 15), M = randInt(3, 10)
+  const y10f = randInt(15, 40);
+  const N10 = randInt(5, 15);
+  const M10 = randInt(3, 10);
+  const x10f = y10f + N10 + M10;
+  questions.push({
+    topic: 'Части',
+    text: `В двух бочках было ${x10f} л и ${y10f} л воды. Из первой бочки отлили ${N10} л, а во вторую добавили ${M10} л.`,
+    task: `Сколько литров воды стало в каждой бочке?`,
+    hint: `В первой стало: ${x10f} − ${N10}, во второй: ${y10f} + ${M10}.`,
+    correct: String(x10f - N10),
+    equation: `${x10f} − ${N10} = ${y10f} + ${M10} = ${x10f - N10}`,
+    explanation: `В первой бочке стало: ${x10f} − ${N10} = ${x10f - N10} л. Во второй: ${y10f} + ${M10} = ${y10f + M10} л. Проверка: ${x10f - N10} = ${y10f + M10} ✓. Ответ: ${x10f - N10} л.`
   });
 
   return questions;
@@ -618,8 +545,6 @@ let questions = [];
 let current = 0;
 let score = 0;
 let answers = [];
-let selectedOption = null;
-let answered = false;
 let startTime = null;
 let endTime = null;
 let timerInterval = null;
@@ -653,7 +578,7 @@ function showRegistration() {
         <button class="btn btn-primary" id="startBtn">Начать работу →</button>
       </div>
       <div class="notice">
-        ⚠️ После завершения файл со статистикой будет <strong>автоматически сформирован и скачан</strong>. Имя файла — твоя фамилия и имя. Тебе останется загрузить его в общую папку Облака Mail.ru.
+        ⚠️ Тебе предстоит решить <strong>10 задач</strong> на составление линейных уравнений. Отвечай только числом (без единиц измерения). После завершения файл со статистикой будет <strong>автоматически скачан</strong> на твоё устройство.
       </div>
     </div>
   `;
@@ -700,114 +625,74 @@ function startTest() {
 }
 
 function updateProgress() {
-  document.getElementById('progressText').textContent = `Задание ${current + 1} из ${questions.length}`;
+  document.getElementById('progressText').textContent = `Задача ${current + 1} из ${questions.length}`;
   document.getElementById('scoreText').textContent = `Баллы: ${score}`;
   document.getElementById('progressFill').style.width = `${(current / questions.length) * 100}%`;
 }
 
 function renderQuestion() {
-  answered = false;
-  selectedOption = null;
   const q = questions[current];
   updateProgress();
 
   let html = `<div class="question">
     <div>
-      <span class="q-number">Задание ${current + 1}</span>
+      <span class="q-number">Задача ${current + 1}</span>
       <span class="q-topic">${q.topic}</span>
     </div>
     <div class="q-text">${q.text}</div>
-    <div class="q-expression">${q.expression}</div>`;
+    <div class="q-task">🎯 ${q.task}</div>`;
 
   if (q.hint) html += `<div class="q-hint">💡 ${q.hint}</div>`;
 
-  if (q.type === 'choice') {
-    html += `<div class="options" id="options">`;
-    q.options.forEach((opt) => {
-      html += `<button class="option" data-val="${opt}">${opt}</button>`;
-    });
-    html += `</div>`;
-  } else {
-    html += `<input type="text" class="input-answer" id="userInput" placeholder="Введи числовой ответ..." autocomplete="off">`;
-  }
-
-  html += `<div class="btn-row">
-    <button class="btn btn-primary" id="checkBtn" disabled>Проверить</button>
-  </div>
-  <div id="feedback"></div>
+  html += `<input type="text" class="input-answer" id="userInput" placeholder="Введи числовой ответ..." autocomplete="off">
+    <div class="input-hint">Запиши только число (без единиц измерения).</div>
+    <div class="btn-row">
+      <button class="btn btn-primary" id="checkBtn" disabled>Проверить</button>
+    </div>
+    <div id="feedback"></div>
   </div>`;
 
   content.innerHTML = html;
 
-  if (q.type === 'choice') {
-    document.querySelectorAll('.option').forEach(btn => {
-      btn.addEventListener('click', () => {
-        if (answered) return;
-        document.querySelectorAll('.option').forEach(b => b.classList.remove('selected'));
-        btn.classList.add('selected');
-        selectedOption = btn.dataset.val;
-        document.getElementById('checkBtn').disabled = false;
-      });
-    });
-  } else {
-    const input = document.getElementById('userInput');
-    const checkBtn = document.getElementById('checkBtn');
-    input.addEventListener('input', () => {
-      checkBtn.disabled = input.value.trim() === '';
-    });
-    input.addEventListener('keypress', (e) => {
-      if (e.key === 'Enter' && !checkBtn.disabled) checkAnswer();
-    });
-    input.focus();
-  }
-
-  document.getElementById('checkBtn').addEventListener('click', checkAnswer);
+  const input = document.getElementById('userInput');
+  const checkBtn = document.getElementById('checkBtn');
+  input.addEventListener('input', () => {
+    checkBtn.disabled = input.value.trim() === '';
+  });
+  input.addEventListener('keypress', (e) => {
+    if (e.key === 'Enter' && !checkBtn.disabled) checkAnswer();
+  });
+  input.focus();
+  checkBtn.addEventListener('click', checkAnswer);
 }
 
 function checkAnswer() {
-  if (answered) return;
-  answered = true;
   const q = questions[current];
-  let isCorrect = false;
-  let userAnswer = '';
+  const input = document.getElementById('userInput');
+  const userAnswer = input.value.trim().replace(',', '.');
+  input.disabled = true;
 
-  if (q.type === 'choice') {
-    userAnswer = selectedOption;
-    isCorrect = userAnswer === q.correct;
-    document.querySelectorAll('.option').forEach((btn) => {
-      btn.style.pointerEvents = 'none';
-      const val = btn.dataset.val;
-      if (val === q.correct) {
-        btn.style.background = '#c6f6d5';
-        btn.style.borderColor = '#38a169';
-      } else if (val === selectedOption && !isCorrect) {
-        btn.style.background = '#fed7d7';
-        btn.style.borderColor = '#e53e3e';
-      }
-    });
-  } else {
-    const input = document.getElementById('userInput');
-    userAnswer = input.value.trim();
-    input.disabled = true;
-    isCorrect = userAnswer === q.correct;
-    input.style.borderColor = isCorrect ? '#38a169' : '#e53e3e';
-    input.style.background = isCorrect ? '#c6f6d5' : '#fed7d7';
-  }
+  // Принимаем ответ как число, сравниваем
+  const isCorrect = userAnswer === q.correct || parseFloat(userAnswer) === parseFloat(q.correct);
 
   if (isCorrect) score++;
+  input.style.borderColor = isCorrect ? '#38a169' : '#e53e3e';
+  input.style.background = isCorrect ? '#c6f6d5' : '#fed7d7';
+
   answers.push({
     correct: isCorrect,
     userAnswer,
     correctAnswer: q.correct,
-    question: `${q.text} ${q.expression}`,
-    topic: q.topic
+    question: `${q.text} ${q.task}`,
+    topic: q.topic,
+    equation: q.equation
   });
 
   const feedback = document.getElementById('feedback');
   feedback.className = 'feedback ' + (isCorrect ? 'correct' : 'wrong');
   feedback.innerHTML = `<strong>${isCorrect ? '✅ Верно!' : '❌ Неверно'}</strong>
-    ${!isCorrect && q.type === 'input' ? `Твой ответ: ${userAnswer}. Правильный ответ: ${q.correct}.<br>` : ''}
-    ${!isCorrect && q.type === 'choice' ? `Правильный ответ: ${q.correct}.<br>` : ''}
+    ${!isCorrect ? `Твой ответ: ${userAnswer}. Правильный ответ: <strong>${q.correct}</strong>.<br>` : ''}
+    <div class="equation">${q.equation}</div><br>
     ${q.explanation}`;
 
   const btnRow = document.querySelector('.btn-row');
@@ -827,9 +712,8 @@ function buildFileContent() {
 
   let c = `========================================\n`;
   c += `  РАБОЧИЙ ЛИСТ — СТАТИСТИКА\n`;
-  c += `  Тема: Преобразование буквенных выражений,\n`;
-  c += `        раскрытие скобок и приведение подобных\n`;
-  c += `  Класс: 6\n`;
+  c += `  Тема: Задачи на составление линейных уравнений\n`;
+  c += `  Класс: 7\n`;
   c += `========================================\n\n`;
   c += `УЧЕНИК\n`;
   c += `  Фамилия: ${student.lastName}\n`;
@@ -847,8 +731,9 @@ function buildFileContent() {
   c += `ДЕТАЛИЗАЦИЯ ОТВЕТОВ\n`;
   c += `----------------------------------------\n`;
   answers.forEach((a, i) => {
-    c += `\nЗадание ${i + 1} [${a.topic}]:\n`;
+    c += `\nЗадача ${i + 1} [${a.topic}]:\n`;
     c += `  ${a.question}\n`;
+    c += `  Уравнение: ${a.equation}\n`;
     c += `  Ответ ученика:    ${a.userAnswer}\n`;
     c += `  Правильный ответ: ${a.correctAnswer}\n`;
     c += `  Статус: ${a.correct ? 'ВЕРНО' : 'НЕВЕРНО'}\n`;
@@ -888,15 +773,15 @@ function showResult() {
 
   const percent = (score / questions.length) * 100;
   let emoji, title, message;
-  if (percent === 100) { emoji = '🏆'; title = 'Превосходно!'; message = 'Все ответы верные! Ты отлично владеешь преобразованием буквенных выражений.'; }
-  else if (percent >= 80) { emoji = '🎉'; title = 'Отличный результат!'; message = 'Ты хорошо понимаешь тему. Ещё чуть-чуть — и будет идеально!'; }
-  else if (percent >= 60) { emoji = '👍'; title = 'Хороший результат'; message = 'Базовые навыки усвоены. Повтори правила раскрытия скобок.'; }
-  else if (percent >= 40) { emoji = '📚'; title = 'Нужно подтянуть'; message = 'Рекомендуем повторить правила раскрытия скобок и приведения подобных.'; }
-  else { emoji = '💪'; title = 'Не сдавайся!'; message = 'Перечитай теорию и попробуй ещё раз. У тебя всё получится!'; }
+  if (percent === 100) { emoji = '🏆'; title = 'Превосходно!'; message = 'Все задачи решены верно! Ты отлично умеешь составлять и решать линейные уравнения.'; }
+  else if (percent >= 80) { emoji = '🎉'; title = 'Отличный результат!'; message = 'Ты хорошо владеешь методом составления уравнений. Ещё чуть-чуть — и будет идеально!'; }
+  else if (percent >= 60) { emoji = '👍'; title = 'Хороший результат'; message = 'Базовые навыки усвоены. Повтори оформление уравнений по условию задачи.'; }
+  else if (percent >= 40) { emoji = '📚'; title = 'Нужно подтянуть'; message = 'Рекомендуем повторить этапы решения текстовых задач: обозначение x, составление уравнения, решение.'; }
+  else { emoji = '💪'; title = 'Не сдавайся!'; message = 'Перечитай теорию о линейных уравнениях и попробуй ещё раз.'; }
 
   let details = answers.map((a, i) => `
     <div class="result-item">
-      <span>Задание ${i + 1} <span style="color:#718096; font-size:12px;">(${a.topic})</span></span>
+      <span>Задача ${i + 1} <span style="color:#718096; font-size:12px;">(${a.topic})</span></span>
       <span class="${a.correct ? 'status-ok' : 'status-no'}">${a.correct ? '✓ Верно' : '✗ Неверно'}</span>
     </div>`).join('');
 
@@ -916,11 +801,8 @@ function showResult() {
       <div class="result-details">${details}</div>
       <div class="success-notice">
         <strong>✅ Файл со статистикой автоматически сформирован и скачан!</strong>
-        Имя файла: <strong>${fileName}</strong><br><br>
-        📌 <strong>Загрузи файл в общую папку Облака Mail.ru:</strong><br>
-        1. Открой <a href="https://cloud.mail.ru/public/i5Pb/rSJ6bCG6b" target="_blank">общую папку в Облаке Mail.ru</a><br>
-        2. Нажми кнопку «Загрузить» и выбери скачанный файл <strong>${fileName}</strong><br>
-        3. Файл будет сохранён в общей папке.
+        Имя файла: <strong>${fileName}</strong><br>
+        Файл сохранён в папку «Загрузки» на твоём устройстве.
       </div>
       <div class="btn-row" style="justify-content:center;">
         <button class="btn btn-success" id="downloadAgainBtn">📥 Скачать файл ещё раз</button>
