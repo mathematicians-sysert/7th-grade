@@ -329,16 +329,25 @@ function formatDateTime(d) {
   const pad = n => n.toString().padStart(2, '0');
   return `${pad(d.getDate())}.${pad(d.getMonth()+1)}.${d.getFullYear()} ${pad(d.getHours())}:${pad(d.getMinutes())}:${pad(d.getSeconds())}`;
 }
+function pluralYears(n) {
+  const abs = Math.abs(n) % 100;
+  const n1 = abs % 10;
+  if (abs > 10 && abs < 20) return 'лет';
+  if (n1 > 1 && n1 < 5) return 'года';
+  if (n1 === 1) return 'год';
+  return 'лет';
+}
 
 // ============ ГЕНЕРАТОР ЗАДАЧ ============
 function generateQuestions() {
   const questions = [];
 
-  // ---------- Q1: Два числа, одно больше другого ----------
+  // ---------- Q1: Два числа, сумма и разность ----------
   const diff1 = randInt(3, 12);
-  const sum1 = randInt(3, 8) * 2 + diff1; // чтобы x был целым
-  // x + (x + diff1) = sum1 → 2x = sum1 - diff1 → x = (sum1 - diff1)/2
-  const x1 = (sum1 - diff1) / 2;
+  // x + (x + diff1) = sum1 → 2x = sum1 - diff1
+  // Чтобы x был целым, sum1 - diff1 должно быть чётным
+  const x1 = randInt(5, 20);
+  const sum1 = 2 * x1 + diff1;
   questions.push({
     topic: 'Числа',
     text: `Сумма двух чисел равна ${sum1}. Одно из них на ${diff1} больше другого.`,
@@ -350,47 +359,32 @@ function generateQuestions() {
   });
 
   // ---------- Q2: Возраст ----------
-  const ageNow2 = randInt(8, 14);
-  const ageParent2 = ageNow2 + randInt(20, 30);
-  const years2 = randInt(3, 8);
-  // Через years2 лет: (ageNow2 + years2) и (ageParent2 + years2)
-  // Задача: "Сейчас отец в K раз старше сына. Через N лет...". Упростим:
-  // "Отцу сейчас X лет, сыну Y лет. Через сколько лет отец будет в K раз старше сына?"
-  // Упростим задачу:
-  const sonAge2 = randInt(6, 12);
-  const fatherAge2 = sonAge2 + randInt(22, 28);
-  const inYears2 = randInt(2, 6);
-  const sonInYears = sonAge2 + inYears2;
-  const fatherInYears = fatherAge2 + inYears2;
-  // Во сколько раз: fatherInYears / sonInYears — должно быть целым
-  // Подбираем:
-  let sonA2 = randInt(4, 8);
-  let yearsA2 = randInt(2, 6);
-  let ratioA2 = randInt(2, 3);
-  let fatherA2 = ratioA2 * (sonA2 + yearsA2) - yearsA2;
-  if (fatherA2 - sonA2 < 18 || fatherA2 - sonA2 > 40) {
-    sonA2 = 6; yearsA2 = 4; ratioA2 = 2; fatherA2 = 2 * 10 - 4 = 16; // нет, пересчитаем
-    sonA2 = 8; yearsA2 = 4; ratioA2 = 2; fatherA2 = 2 * 12 - 4 = 20; // всё ещё мало
-    sonA2 = 10; yearsA2 = 5; ratioA2 = 2; fatherA2 = 2 * 15 - 5 = 25; // нормально
-  }
-  // Задача: "Сыну сейчас 10 лет, отцу 25. Через сколько лет отец будет в 2 раза старше сына?"
-  // (25 + x) = 2(10 + x) → 25 + x = 20 + 2x → x = 5
-  const x2 = fatherA2 - 2 * sonA2;
+  // Сыну sonA лет, отцу fatherA. Через x лет отец будет в ratio раз старше сына.
+  // fatherA + x = ratio * (sonA + x)
+  // fatherA + x = ratio*sonA + ratio*x
+  // fatherA - ratio*sonA = (ratio - 1) * x
+  // x = (fatherA - ratio*sonA) / (ratio - 1)
+  const ratio2 = randInt(2, 3);
+  const x2 = randInt(2, 8);
+  const sonA2 = randInt(6, 12);
+  // fatherA = ratio*(sonA + x) - x
+  const fatherA2 = ratio2 * (sonA2 + x2) - x2;
   questions.push({
     topic: 'Возраст',
     text: `Сыну сейчас ${sonA2} лет, отцу — ${fatherA2} лет.`,
-    task: `Через сколько лет отец будет вдвое старше сына?`,
+    task: `Через сколько лет отец будет в ${ratio2} раза старше сына?`,
     hint: `Обозначь число лет за x. Через x лет сыну будет (${sonA2} + x), отцу — (${fatherA2} + x).`,
     correct: String(x2),
-    equation: `${fatherA2} + x = 2 · (${sonA2} + x)  →  x = ${x2}`,
-    explanation: `Пусть через x лет. Тогда отцу будет ${fatherA2} + x, сыну — ${sonA2} + x. Уравнение: ${fatherA2} + x = 2(${sonA2} + x). Решаем: ${fatherA2} + x = ${2*sonA2} + 2x, x = ${fatherA2 - 2*sonA2}. Ответ: через ${x2} ${x2 === 1 ? 'год' : (x2 < 5 ? 'года' : 'лет')}.`
+    equation: `${fatherA2} + x = ${ratio2} · (${sonA2} + x)  →  x = ${x2}`,
+    explanation: `Пусть через x лет. Тогда отцу будет ${fatherA2} + x, сыну — ${sonA2} + x. Уравнение: ${fatherA2} + x = ${ratio2}(${sonA2} + x). Решаем: ${fatherA2} + x = ${ratio2*sonA2} + ${ratio2}x, ${fatherA2 - ratio2*sonA2} = ${ratio2 - 1}x, x = ${x2}. Ответ: через ${x2} ${pluralYears(x2)}.`
   });
 
   // ---------- Q3: Периметр треугольника ----------
   const side3 = randInt(4, 10);
   const mult3 = randInt(2, 3);
   const add3 = randInt(1, 5);
-  // Стороны: x, kx, kx + a. Периметр P = x + kx + kx + a = (2k+1)x + a
+  // Стороны: x, mult3*x, mult3*x + add3
+  // P = x + mult3*x + mult3*x + add3 = (2*mult3 + 1)*x + add3
   const P3 = (2 * mult3 + 1) * side3 + add3;
   questions.push({
     topic: 'Геометрия',
@@ -417,33 +411,31 @@ function generateQuestions() {
     explanation: `Пусть через x часов. Первый проедет ${v4a}x км, второй — ${v4b}x км. Вместе: ${v4a}x + ${v4b}x = ${S4}. Получаем: ${v4a + v4b}x = ${S4}, x = ${t4} ч.`
   });
 
-  // ---------- Q5: Покупки ----------
-  const priceA5 = randInt(20, 80);
-  const priceB5 = priceA5 + randInt(10, 40);
+  // ---------- Q5: Покупки с неизвестной ценой ----------
+  // Купили countA штук по цене x и countB штук по цене (x + diff). Всего S рублей.
+  // countA*x + countB*(x + diff) = S
+  // (countA + countB)*x + countB*diff = S
+  // x = (S - countB*diff) / (countA + countB)
+  const x5 = randInt(15, 60);
+  const diff5 = randInt(10, 30);
   const countA5 = randInt(2, 5);
   const countB5 = randInt(2, 5);
-  const total5 = priceA5 * countA5 + priceB5 * countB5;
-  // Задача: "Купили N штук по цене x и M штук по цене (x+a). Всего заплатили S. Найди x."
-  // x*countA5 + (x+diff)*countB5 = total5
-  // x*(countA5+countB5) + diff*countB5 = total5
-  const diff5 = priceB5 - priceA5;
-  const x5 = (total5 - diff5 * countB5) / (countA5 + countB5);
-  // Переформулируем для ясности
-  const totalCost5 = priceA5 * countA5 + priceB5 * countB5;
+  const priceB5 = x5 + diff5;
+  const total5 = countA5 * x5 + countB5 * priceB5;
   questions.push({
     topic: 'Покупки',
-    text: `Купили ${countA5} тетрадей по ${priceA5} рублей и ${countB5} тетрадей по ${priceB5} рублей.`,
-    task: `Сколько всего рублей заплатили за покупку?`,
-    hint: `Стоимость = цена × количество. Сложи две стоимости.`,
-    correct: String(totalCost5),
-    equation: `${priceA5} · ${countA5} + ${priceB5} · ${countB5} = ${totalCost5}`,
-    explanation: `${countA5} тетрадей по ${priceA5} руб. = ${priceA5*countA5} руб. ${countB5} тетрадей по ${priceB5} руб. = ${priceB5*countB5} руб. Всего: ${priceA5*countA5} + ${priceB5*countB5} = ${totalCost5} руб.`
+    text: `Купили ${countA5} кг яблок и ${countB5} кг груш. Всего заплатили ${total5} рублей. Килограмм груш дороже килограмма яблок на ${diff5} рублей.`,
+    task: `Сколько рублей стоит 1 кг яблок?`,
+    hint: `Обозначь цену 1 кг яблок за x, тогда 1 кг груш — x + ${diff5}.`,
+    correct: String(x5),
+    equation: `${countA5} · x + ${countB5} · (x + ${diff5}) = ${total5}  →  x = ${x5}`,
+    explanation: `Пусть 1 кг яблок стоит x руб., тогда 1 кг груш — x + ${diff5} руб. Уравнение: ${countA5}x + ${countB5}(x + ${diff5}) = ${total5}. Раскрываем: ${countA5}x + ${countB5}x + ${countB5*diff5} = ${total5}. Получаем: ${countA5+countB5}x = ${total5 - countB5*diff5}, x = ${x5} руб.`
   });
 
   // ---------- Q6: Распределение (в двух корзинах) ----------
-  const total6 = randInt(5, 15) * 4;
-  const more6 = randInt(4, 12);
-  const x6 = (total6 - more6) / 2;
+  const x6 = randInt(10, 30);
+  const more6 = randInt(4, 16);
+  const total6 = 2 * x6 + more6;
   questions.push({
     topic: 'Распределение',
     text: `В двух корзинах ${total6} яблок. В первой корзине на ${more6} яблок больше, чем во второй.`,
@@ -461,11 +453,10 @@ function generateQuestions() {
   const tUp7 = randInt(3, 6);
   const distDown7 = (ownSpeed7 + riverSpeed7) * tDown7;
   const distUp7 = (ownSpeed7 - riverSpeed7) * tUp7;
-  // Задача: "Лодка плыла по течению t1 часов и против t2 часов. Общее расстояние S. Найди собственную скорость."
-  // v_по_теч = x + river, v_против = x - river
+  const S7 = distDown7 + distUp7;
   // (x + river)*tDown + (x - river)*tUp = S
   // x*(tDown + tUp) + river*(tDown - tUp) = S
-  const S7 = distDown7 + distUp7;
+  // x = (S - river*(tDown - tUp)) / (tDown + tUp)
   const x7 = (S7 - riverSpeed7 * (tDown7 - tUp7)) / (tDown7 + tUp7);
   questions.push({
     topic: 'Движение по реке',
@@ -473,12 +464,12 @@ function generateQuestions() {
     task: `Найди собственную скорость лодки (в км/ч).`,
     hint: `Скорость по течению: x + ${riverSpeed7}, против течения: x − ${riverSpeed7}.`,
     correct: String(x7),
-    equation: `(${tDown7})(x + ${riverSpeed7}) + (${tUp7})(x − ${riverSpeed7}) = ${S7}  →  x = ${x7}`,
+    equation: `${tDown7}(x + ${riverSpeed7}) + ${tUp7}(x − ${riverSpeed7}) = ${S7}  →  x = ${x7}`,
     explanation: `Пусть собственная скорость x. По течению: (x+${riverSpeed7})·${tDown7}, против: (x−${riverSpeed7})·${tUp7}. Уравнение: ${tDown7}(x+${riverSpeed7}) + ${tUp7}(x−${riverSpeed7}) = ${S7}. Раскрываем: ${tDown7}x + ${tDown7*riverSpeed7} + ${tUp7}x − ${tUp7*riverSpeed7} = ${S7}. Получаем: ${tDown7+tUp7}x + ${tDown7*riverSpeed7 - tUp7*riverSpeed7} = ${S7}, x = ${x7} км/ч.`
   });
 
   // ---------- Q8: Книга / страницы ----------
-  const pagesDay1_8 = randInt(20, 50);
+  const pagesDay1_8 = randInt(15, 40);
   const mult8 = randInt(2, 3);
   const add8 = randInt(5, 15);
   const pagesDay2_8 = pagesDay1_8 * mult8;
@@ -501,7 +492,7 @@ function generateQuestions() {
   const total9 = (detailA9 + detailB9) * hours9;
   questions.push({
     topic: 'Работа',
-    text: `Два рабочего за ${hours9} часов вместе изготовили ${total9} деталей. Первый рабочий за час делает ${detailA9} деталей.`,
+    text: `Два рабочих за ${hours9} часов вместе изготовили ${total9} деталей. Первый рабочий за час делает ${detailA9} деталей.`,
     task: `Сколько деталей в час делает второй рабочий?`,
     hint: `Обозначь производительность второго рабочего за x. За ${hours9} ч первый сделал ${detailA9}·${hours9}, второй — ${hours9}x.`,
     correct: String(detailB9),
@@ -509,31 +500,22 @@ function generateQuestions() {
     explanation: `Пусть второй делает x деталей в час. За ${hours9} ч первый сделал ${detailA9}·${hours9} = ${detailA9*hours9} деталей, второй — ${hours9}x. Всего: ${detailA9*hours9} + ${hours9}x = ${total9}. Решаем: ${hours9}x = ${total9 - detailA9*hours9}, x = ${detailB9} дет./ч.`
   });
 
-  // ---------- Q10: Проценты / части ----------
-  // В двух бочках вода. В первой — x л, во второй — в K раз больше. После того как из первой отлили N л, а во вторую добавили M л, воды стало поровну.
-  const x10 = randInt(10, 30);
-  const k10 = randInt(2, 3);
-  const y10 = k10 * x10;
-  const poured10 = randInt(2, 6);
-  const added10 = randInt(2, 6);
-  // x - poured = y + added — должно быть равенство
-  // x - poured = kx + added → x - kx = poured + added → x(1-k) = poured + added
-  // Это отрицательно. Переформулируем:
-  // "В двух бочках было x и y литров. Из первой отлили N, во вторую добавили M, стало поровну."
-  // x - N = y + M → x - y = N + M
-  // Пусть x = y + (N+M). Возьмём y = randInt(15, 40), N = randInt(5, 15), M = randInt(3, 10)
-  const y10f = randInt(15, 40);
+  // ---------- Q10: Две бочки ----------
+  // В первой x л, во второй y л. Из первой отлили N, во вторую добавили M — стало поровну.
+  // x - N = y + M → x = y + N + M
+  const y10 = randInt(15, 40);
   const N10 = randInt(5, 15);
   const M10 = randInt(3, 10);
-  const x10f = y10f + N10 + M10;
+  const x10 = y10 + N10 + M10;
+  const result10 = x10 - N10; // = y10 + M10
   questions.push({
     topic: 'Части',
-    text: `В двух бочках было ${x10f} л и ${y10f} л воды. Из первой бочки отлили ${N10} л, а во вторую добавили ${M10} л.`,
+    text: `В двух бочках было ${x10} л и ${y10} л воды. Из первой бочки отлили ${N10} л, а во вторую добавили ${M10} л — после этого в бочках стало воды поровну.`,
     task: `Сколько литров воды стало в каждой бочке?`,
-    hint: `В первой стало: ${x10f} − ${N10}, во второй: ${y10f} + ${M10}.`,
-    correct: String(x10f - N10),
-    equation: `${x10f} − ${N10} = ${y10f} + ${M10} = ${x10f - N10}`,
-    explanation: `В первой бочке стало: ${x10f} − ${N10} = ${x10f - N10} л. Во второй: ${y10f} + ${M10} = ${y10f + M10} л. Проверка: ${x10f - N10} = ${y10f + M10} ✓. Ответ: ${x10f - N10} л.`
+    hint: `В первой стало: ${x10} − ${N10}, во второй: ${y10} + ${M10}. Составь уравнение: ${x10} − ${N10} = ${y10} + ${M10}.`,
+    correct: String(result10),
+    equation: `${x10} − ${N10} = ${y10} + ${M10} = ${result10}`,
+    explanation: `В первой бочке стало: ${x10} − ${N10} = ${result10} л. Во второй: ${y10} + ${M10} = ${y10 + M10} л. Проверка: ${result10} = ${y10 + M10} ✓. Ответ: ${result10} л.`
   });
 
   return questions;
@@ -672,7 +654,6 @@ function checkAnswer() {
   const userAnswer = input.value.trim().replace(',', '.');
   input.disabled = true;
 
-  // Принимаем ответ как число, сравниваем
   const isCorrect = userAnswer === q.correct || parseFloat(userAnswer) === parseFloat(q.correct);
 
   if (isCorrect) score++;
