@@ -1,4 +1,3 @@
-# 7th-grade
 <!DOCTYPE html>
 <html lang="ru">
 <head>
@@ -32,6 +31,22 @@
   }
   .header h1 { font-size: 24px; margin-bottom: 8px; }
   .header p { opacity: 0.9; font-size: 15px; }
+  .structure-info {
+    display: flex;
+    justify-content: center;
+    gap: 12px;
+    margin-top: 14px;
+    flex-wrap: wrap;
+  }
+  .structure-badge {
+    padding: 4px 12px;
+    border-radius: 20px;
+    font-size: 12px;
+    font-weight: 700;
+  }
+  .level-base { background: #c6f6d5; color: #22543d; }
+  .level-advanced { background: #feebc8; color: #744210; }
+  .level-high { background: #fed7d7; color: #742a2a; }
   .progress-wrap {
     padding: 20px 40px 0;
     background: #f7fafc;
@@ -72,6 +87,14 @@
     font-weight: 700;
     margin-bottom: 14px;
   }
+  .q-level {
+    display: inline-block;
+    padding: 4px 12px;
+    border-radius: 20px;
+    font-size: 12px;
+    font-weight: 700;
+    margin-left: 8px;
+  }
   .q-topic {
     display: inline-block;
     background: #edf2ff;
@@ -89,6 +112,19 @@
     font-weight: 500;
     color: #2d3748;
   }
+  .q-equation {
+    background: #f7fafc;
+    border-left: 4px solid #667eea;
+    padding: 20px 24px;
+    border-radius: 8px;
+    font-size: 22px;
+    font-family: 'Cambria Math', 'Times New Roman', serif;
+    font-style: italic;
+    margin: 12px 0 18px;
+    color: #2d3748;
+    text-align: center;
+    letter-spacing: 1px;
+  }
   .q-task {
     background: #f7fafc;
     border-left: 4px solid #667eea;
@@ -98,6 +134,24 @@
     margin: 12px 0 18px;
     color: #2d3748;
     font-weight: 600;
+  }
+  .fraction {
+    display: inline-block;
+    vertical-align: middle;
+    text-align: center;
+    margin: 0 4px;
+    font-style: normal;
+  }
+  .fraction .num {
+    display: block;
+    border-bottom: 2px solid #2d3748;
+    padding: 0 8px 4px;
+    font-size: 1em;
+  }
+  .fraction .den {
+    display: block;
+    padding: 4px 8px 0;
+    font-size: 1em;
   }
   .input-answer {
     width: 100%;
@@ -166,10 +220,10 @@
     border-left: 4px solid #e53e3e;
   }
   .feedback strong { display: block; margin-bottom: 6px; font-size: 15px; }
-  .feedback .equation {
+  .feedback .formula {
     display: inline-block;
     background: rgba(255,255,255,0.6);
-    padding: 4px 10px;
+    padding: 6px 12px;
     border-radius: 6px;
     font-family: 'Cambria Math', 'Times New Roman', serif;
     font-style: italic;
@@ -289,19 +343,25 @@
     .header, .content, .progress-wrap { padding-left: 20px; padding-right: 20px; }
     .header h1 { font-size: 20px; }
     .q-text { font-size: 16px; }
+    .q-equation { font-size: 19px; padding: 16px; }
   }
 </style>
 </head>
 <body>
   <div class="container">
     <div class="header">
-      <h1>📊 Задачи на составление линейных уравнений</h1>
-      <p>Рабочий лист • 7 класс • 10 задач</p>
+      <h1>📊 Линейные уравнения</h1>
+      <p>Рабочий лист • 7 класс • 10 заданий</p>
+      <div class="structure-info">
+        <span class="structure-badge level-base">Базовый: 6</span>
+        <span class="structure-badge level-advanced">Повышенный: 3</span>
+        <span class="structure-badge level-high">Высокий: 1</span>
+      </div>
       <div class="timer" id="timer" style="display:none;">⏱ <span id="timerValue">00:00</span></div>
     </div>
     <div class="progress-wrap" id="progressWrap" style="display:none;">
       <div class="progress-info">
-        <span id="progressText">Задача 1 из 10</span>
+        <span id="progressText">Задание 1 из 10</span>
         <span id="scoreText">Баллы: 0</span>
       </div>
       <div class="progress-bar"><div class="progress-fill" id="progressFill"></div></div>
@@ -323,164 +383,228 @@ function formatDateTime(d) {
   const pad = n => n.toString().padStart(2, '0');
   return `${pad(d.getDate())}.${pad(d.getMonth()+1)}.${d.getFullYear()} ${pad(d.getHours())}:${pad(d.getMinutes())}:${pad(d.getSeconds())}`;
 }
-function pluralYears(n) {
-  const abs = Math.abs(n) % 100;
-  const n1 = abs % 10;
-  if (abs > 10 && abs < 20) return 'лет';
-  if (n1 > 1 && n1 < 5) return 'года';
-  if (n1 === 1) return 'год';
-  return 'лет';
+// Двухэтажная дробь HTML
+function fracHTML(num, den) {
+  return `<span class="fraction"><span class="num">${num}</span><span class="den">${den}</span></span>`;
+}
+// Дробь текстом
+function fracText(num, den) {
+  return `${num}/${den}`;
 }
 
 // ============ ГЕНЕРАТОР ЗАДАЧ ============
 function generateQuestions() {
   const questions = [];
 
-  // ---------- Q1: Два числа, сумма и разность ----------
-  const diff1 = randInt(3, 12);
-  const x1 = randInt(5, 20);
-  const sum1 = 2 * x1 + diff1;
+  // ================= БАЗОВЫЙ УРОВЕНЬ (6 заданий) =================
+
+  // ---------- Q1 (Б): ax = b ----------
+  const a1 = randInt(2, 9);
+  const x1 = randInt(-8, 8);
+  const b1 = a1 * x1;
   questions.push({
-    topic: 'Числа',
-    text: `Сумма двух чисел равна ${sum1}. Одно из них на ${diff1} больше другого.`,
-    task: `Найди меньшее число.`,
+    level: 'base',
+    topic: 'Простейшее уравнение',
+    text: `Реши уравнение:`,
+    equation: `${a1}x = ${b1}`,
+    task: `Найди корень уравнения.`,
     correct: String(x1),
-    equation: `x + (x + ${diff1}) = ${sum1}  →  2x = ${sum1 - diff1}  →  x = ${x1}`,
-    explanation: `Пусть меньшее число — x, тогда большее — x + ${diff1}. Сумма: x + (x + ${diff1}) = ${sum1}. Решаем: 2x + ${diff1} = ${sum1}, 2x = ${sum1 - diff1}, x = ${x1}. Ответ: ${x1}.`
+    formulaHTML: `x = ${fracHTML(b1, a1)} = ${x1}`,
+    formulaText: `x = ${fracText(b1, a1)} = ${x1}`,
+    explanation: `Разделим обе части на ${a1}: x = ${fracText(b1, a1)} = ${x1}.`
   });
 
-  // ---------- Q2: Возраст ----------
-  const ratio2 = randInt(2, 3);
-  const x2 = randInt(2, 8);
-  const sonA2 = randInt(6, 12);
-  const fatherA2 = ratio2 * (sonA2 + x2) - x2;
+  // ---------- Q2 (Б): ax + b = 0 ----------
+  const a2 = randInt(2, 8);
+  const x2 = randInt(-7, 7);
+  const b2 = -a2 * x2;
+  const minusB2 = -b2;
   questions.push({
-    topic: 'Возраст',
-    text: `Сыну сейчас ${sonA2} лет, отцу — ${fatherA2} лет.`,
-    task: `Через сколько лет отец будет в ${ratio2} раза старше сына?`,
+    level: 'base',
+    topic: 'Линейное уравнение',
+    text: `Реши уравнение:`,
+    equation: `${a2}x ${b2 >= 0 ? '+ ' + b2 : '− ' + Math.abs(b2)} = 0`,
+    task: `Найди корень уравнения.`,
     correct: String(x2),
-    equation: `${fatherA2} + x = ${ratio2} · (${sonA2} + x)  →  x = ${x2}`,
-    explanation: `Пусть через x лет. Тогда отцу будет ${fatherA2} + x, сыну — ${sonA2} + x. Уравнение: ${fatherA2} + x = ${ratio2}(${sonA2} + x). Решаем: ${fatherA2} + x = ${ratio2*sonA2} + ${ratio2}x, ${fatherA2 - ratio2*sonA2} = ${ratio2 - 1}x, x = ${x2}. Ответ: через ${x2} ${pluralYears(x2)}.`
+    formulaHTML: `${a2}x = ${minusB2}<br>x = ${fracHTML(minusB2, a2)} = ${x2}`,
+    formulaText: `${a2}x = ${minusB2}, x = ${fracText(minusB2, a2)} = ${x2}`,
+    explanation: `Перенесём ${b2 >= 0 ? b2 : '('+b2+')'} в правую часть: ${a2}x = ${minusB2}. Разделим на ${a2}: x = ${fracText(minusB2, a2)} = ${x2}.`
   });
 
-  // ---------- Q3: Периметр треугольника ----------
-  const side3 = randInt(4, 10);
-  const mult3 = randInt(2, 3);
-  const add3 = randInt(1, 5);
-  const P3 = (2 * mult3 + 1) * side3 + add3;
+  // ---------- Q3 (Б): a(x − b) = c ----------
+  const a3 = randInt(2, 6);
+  const x3 = randInt(-5, 7);
+  const b3 = randInt(1, 8);
+  const c3 = a3 * (x3 - b3);
+  const c3divA3 = c3 / a3;
   questions.push({
-    topic: 'Геометрия',
-    text: `Периметр треугольника равен ${P3} см. Одна сторона равна x см, вторая — в ${mult3} раза больше первой, а третья на ${add3} см больше второй.`,
-    task: `Найди длину первой стороны (в см).`,
-    correct: String(side3),
-    equation: `x + ${mult3}x + (${mult3}x + ${add3}) = ${P3}  →  x = ${side3}`,
-    explanation: `Стороны: x, ${mult3}x, ${mult3}x + ${add3}. Периметр: x + ${mult3}x + ${mult3}x + ${add3} = ${P3}. Получаем: ${2*mult3+1}x + ${add3} = ${P3}, ${2*mult3+1}x = ${P3 - add3}, x = ${side3} см.`
+    level: 'base',
+    topic: 'Раскрытие скобок',
+    text: `Реши уравнение:`,
+    equation: `${a3}(x − ${b3}) = ${c3}`,
+    task: `Найди корень уравнения.`,
+    correct: String(x3),
+    formulaHTML: `x − ${b3} = ${fracHTML(c3, a3)} = ${c3divA3}<br>x = ${c3divA3} + ${b3} = ${x3}`,
+    formulaText: `x − ${b3} = ${fracText(c3, a3)} = ${c3divA3}, x = ${x3}`,
+    explanation: `Разделим обе части на ${a3}: x − ${b3} = ${fracText(c3, a3)} = ${c3divA3}. Перенесём −${b3} вправо: x = ${c3divA3} + ${b3} = ${x3}.`
   });
 
-  // ---------- Q4: Движение навстречу ----------
-  const v4a = randInt(40, 80);
-  const v4b = randInt(30, 70);
-  const t4 = randInt(2, 5);
-  const S4 = (v4a + v4b) * t4;
+  // ---------- Q4 (Б): ax + b = cx + d ----------
+  const x4 = randInt(-6, 6);
+  const a4 = randInt(3, 9);
+  const c4 = randInt(1, a4 - 1);
+  const b4 = randInt(-10, 10);
+  const d4 = (a4 - c4) * x4 + b4;
+  const coefX4 = a4 - c4;
+  const right4 = d4 - b4;
   questions.push({
-    topic: 'Движение',
-    text: `Из двух городов, расстояние между которыми ${S4} км, одновременно навстречу друг другу выехали два автомобиля. Скорость первого — ${v4a} км/ч, скорость второго — ${v4b} км/ч.`,
-    task: `Через сколько часов они встретятся?`,
-    correct: String(t4),
-    equation: `(${v4a} + ${v4b}) · x = ${S4}  →  x = ${t4}`,
-    explanation: `Пусть через x часов. Первый проедет ${v4a}x км, второй — ${v4b}x км. Вместе: ${v4a}x + ${v4b}x = ${S4}. Получаем: ${v4a + v4b}x = ${S4}, x = ${t4} ч.`
+    level: 'base',
+    topic: 'Перенос слагаемых',
+    text: `Реши уравнение:`,
+    equation: `${a4}x ${b4 >= 0 ? '+ ' + b4 : '− ' + Math.abs(b4)} = ${c4}x + ${d4}`,
+    task: `Найди корень уравнения.`,
+    correct: String(x4),
+    formulaHTML: `${coefX4}x = ${right4}<br>x = ${fracHTML(right4, coefX4)} = ${x4}`,
+    formulaText: `${coefX4}x = ${right4}, x = ${fracText(right4, coefX4)} = ${x4}`,
+    explanation: `Перенесём ${c4}x влево, ${b4 >= 0 ? b4 : '('+b4+')'} вправо: ${coefX4}x = ${right4}. Разделим на ${coefX4}: x = ${fracText(right4, coefX4)} = ${x4}.`
   });
 
-  // ---------- Q5: Покупки с неизвестной ценой ----------
-  const x5 = randInt(15, 60);
-  const diff5 = randInt(10, 30);
-  const countA5 = randInt(2, 5);
-  const countB5 = randInt(2, 5);
-  const priceB5 = x5 + diff5;
-  const total5 = countA5 * x5 + countB5 * priceB5;
+  // ---------- Q5 (Б): (ax + b)/c = d ----------
+  const c5 = randInt(2, 6);
+  const a5 = randInt(2, 5);
+  const x5 = randInt(-5, 7);
+  const b5 = randInt(-8, 8);
+  const d5 = (a5 * x5 + b5) / c5;
+  let c5f = c5, a5f = a5, b5f = b5, x5f = x5, d5f = d5;
+  if (!Number.isInteger(d5f)) {
+    c5f = 3; a5f = 2; x5f = 4; b5f = 1; d5f = 3;
+  }
+  const num5 = d5f * c5f;
+  const num5b = num5 - b5f;
   questions.push({
-    topic: 'Покупки',
-    text: `Купили ${countA5} кг яблок и ${countB5} кг груш. Всего заплатили ${total5} рублей. Килограмм груш дороже килограмма яблок на ${diff5} рублей.`,
-    task: `Сколько рублей стоит 1 кг яблок?`,
-    correct: String(x5),
-    equation: `${countA5} · x + ${countB5} · (x + ${diff5}) = ${total5}  →  x = ${x5}`,
-    explanation: `Пусть 1 кг яблок стоит x руб., тогда 1 кг груш — x + ${diff5} руб. Уравнение: ${countA5}x + ${countB5}(x + ${diff5}) = ${total5}. Раскрываем: ${countA5}x + ${countB5}x + ${countB5*diff5} = ${total5}. Получаем: ${countA5+countB5}x = ${total5 - countB5*diff5}, x = ${x5} руб.`
+    level: 'base',
+    topic: 'Уравнение с дробью',
+    text: `Реши уравнение:`,
+    equation: `${fracHTML(`${a5f}x ${b5f >= 0 ? '+ ' + b5f : '− ' + Math.abs(b5f)}`, c5f)} = ${d5f}`,
+    task: `Найди корень уравнения.`,
+    correct: String(x5f),
+    formulaHTML: `${a5f}x ${b5f >= 0 ? '+ ' + b5f : '− ' + Math.abs(b5f)} = ${d5f} · ${c5f} = ${num5}<br>${a5f}x = ${num5b}<br>x = ${fracHTML(num5b, a5f)} = ${x5f}`,
+    formulaText: `${a5f}x = ${num5b}, x = ${fracText(num5b, a5f)} = ${x5f}`,
+    explanation: `Умножим обе части на ${c5f}: ${a5f}x ${b5f >= 0 ? '+ ' + b5f : '− ' + Math.abs(b5f)} = ${num5}. Перенесём ${b5f >= 0 ? b5f : '('+b5f+')'}: ${a5f}x = ${num5b}. Разделим на ${a5f}: x = ${fracText(num5b, a5f)} = ${x5f}.`
   });
 
-  // ---------- Q6: Распределение (в двух корзинах) ----------
-  const x6 = randInt(10, 30);
-  const more6 = randInt(4, 16);
-  const total6 = 2 * x6 + more6;
+  // ---------- Q6 (Б): Две скобки ----------
+  const a6 = randInt(2, 5);
+  const b6 = randInt(1, 6);
+  const c6 = randInt(1, 4);
+  const d6 = randInt(1, 6);
+  const x6 = randInt(-5, 6);
+  const e6 = a6 * (x6 + b6) + c6 * (x6 - d6);
+  const coefX6 = a6 + c6;
+  const free6 = a6 * b6 - c6 * d6;
+  const right6 = e6 - free6;
   questions.push({
-    topic: 'Распределение',
-    text: `В двух корзинах ${total6} яблок. В первой корзине на ${more6} яблок больше, чем во второй.`,
-    task: `Сколько яблок во второй корзине?`,
+    level: 'base',
+    topic: 'Раскрытие скобок',
+    text: `Реши уравнение:`,
+    equation: `${a6}(x + ${b6}) + ${c6}(x − ${d6}) = ${e6}`,
+    task: `Найди корень уравнения.`,
     correct: String(x6),
-    equation: `x + (x + ${more6}) = ${total6}  →  x = ${x6}`,
-    explanation: `Пусть во второй корзине x яблок, тогда в первой — x + ${more6}. Всего: x + (x + ${more6}) = ${total6}. Решаем: 2x + ${more6} = ${total6}, 2x = ${total6 - more6}, x = ${x6}.`
+    formulaHTML: `${coefX6}x + ${free6} = ${e6}<br>${coefX6}x = ${right6}<br>x = ${fracHTML(right6, coefX6)} = ${x6}`,
+    formulaText: `${coefX6}x = ${right6}, x = ${fracText(right6, coefX6)} = ${x6}`,
+    explanation: `Раскроем скобки: ${a6}x + ${a6*b6} + ${c6}x − ${c6*d6} = ${e6}. Приведём подобные: ${coefX6}x + ${free6} = ${e6}. Отсюда ${coefX6}x = ${right6}, x = ${fracText(right6, coefX6)} = ${x6}.`
   });
 
-  // ---------- Q7: Движение по реке ----------
-  const ownSpeed7 = randInt(12, 20);
-  const riverSpeed7 = randInt(2, 4);
-  const tDown7 = randInt(2, 4);
-  const tUp7 = randInt(3, 6);
-  const distDown7 = (ownSpeed7 + riverSpeed7) * tDown7;
-  const distUp7 = (ownSpeed7 - riverSpeed7) * tUp7;
-  const S7 = distDown7 + distUp7;
-  const x7 = (S7 - riverSpeed7 * (tDown7 - tUp7)) / (tDown7 + tUp7);
+  // ================= ПОВЫШЕННЫЙ УРОВЕНЬ (3 задания) =================
+
+  // ---------- Q7 (П): Задача на числа ----------
+  const diff7 = randInt(3, 10);
+  const x7 = randInt(4, 15);
+  const S7 = 2 * x7 + diff7;
+  const right7 = S7 - diff7;
   questions.push({
-    topic: 'Движение по реке',
-    text: `Лодка плыла ${tDown7} ч по течению реки и ${tUp7} ч против течения. Всего она прошла ${S7} км. Скорость течения — ${riverSpeed7} км/ч.`,
-    task: `Найди собственную скорость лодки (в км/ч).`,
+    level: 'advanced',
+    topic: 'Задача на числа',
+    text: `Сумма двух чисел равна ${S7}. Одно из них на ${diff7} больше другого.`,
+    equation: `x + (x + ${diff7}) = ${S7}`,
+    task: `Найди меньшее число.`,
     correct: String(x7),
-    equation: `${tDown7}(x + ${riverSpeed7}) + ${tUp7}(x − ${riverSpeed7}) = ${S7}  →  x = ${x7}`,
-    explanation: `Пусть собственная скорость x. По течению: (x+${riverSpeed7})·${tDown7}, против: (x−${riverSpeed7})·${tUp7}. Уравнение: ${tDown7}(x+${riverSpeed7}) + ${tUp7}(x−${riverSpeed7}) = ${S7}. Раскрываем: ${tDown7}x + ${tDown7*riverSpeed7} + ${tUp7}x − ${tUp7*riverSpeed7} = ${S7}. Получаем: ${tDown7+tUp7}x + ${tDown7*riverSpeed7 - tUp7*riverSpeed7} = ${S7}, x = ${x7} км/ч.`
+    formulaHTML: `2x + ${diff7} = ${S7}<br>2x = ${right7}<br>x = ${fracHTML(right7, 2)} = ${x7}`,
+    formulaText: `2x = ${right7}, x = ${fracText(right7, 2)} = ${x7}`,
+    explanation: `Пусть меньшее число — x, тогда большее — x + ${diff7}. Сумма: x + (x + ${diff7}) = ${S7}. Решаем: 2x = ${right7}, x = ${fracText(right7, 2)} = ${x7}.`
   });
 
-  // ---------- Q8: Книга / страницы ----------
-  const pagesDay1_8 = randInt(15, 40);
-  const mult8 = randInt(2, 3);
-  const add8 = randInt(5, 15);
-  const pagesDay2_8 = pagesDay1_8 * mult8;
-  const pagesDay3_8 = pagesDay2_8 + add8;
-  const totalPages8 = pagesDay1_8 + pagesDay2_8 + pagesDay3_8;
+  // ---------- Q8 (П): Уравнение с дробями ----------
+  // (x + a)/b − (x − c)/d = e
+  // Подбираем так, чтобы все дроби были конечными (целыми)
+  const b8 = randInt(2, 5);
+  const d8 = randInt(2, 5);
+  const x8 = randInt(-5, 8);
+  // Выбираем k1, k2 — значения дробей (целые)
+  const k1 = randInt(1, 5);
+  const k2 = randInt(1, 5);
+  // (x + a)/b = k1 → a = k1*b - x
+  // (x - c)/d = k2 → c = x - k2*d
+  const a8 = k1 * b8 - x8;
+  const c8 = x8 - k2 * d8;
+  const e8 = k1 - k2;
+  const lcm8 = b8 * d8; // для простоты — произведение (не обязательно НОК, но работает)
+  const right8 = e8 * lcm8;
   questions.push({
-    topic: 'Книга',
-    text: `Ученик прочитал книгу за 3 дня. В первый день он прочитал в ${mult8} раз меньше, чем во второй, а в третий — на ${add8} страниц больше, чем во второй. Всего в книге ${totalPages8} страниц.`,
-    task: `Сколько страниц ученик прочитал в первый день?`,
-    correct: String(pagesDay1_8),
-    equation: `x + ${mult8}x + (${mult8}x + ${add8}) = ${totalPages8}  →  x = ${pagesDay1_8}`,
-    explanation: `Пусть в первый день x страниц, во второй — ${mult8}x, в третий — ${mult8}x + ${add8}. Всего: x + ${mult8}x + ${mult8}x + ${add8} = ${totalPages8}. Получаем: ${1+2*mult8}x + ${add8} = ${totalPages8}, ${1+2*mult8}x = ${totalPages8 - add8}, x = ${pagesDay1_8}.`
+    level: 'advanced',
+    topic: 'Уравнение с дробями',
+    text: `Реши уравнение:`,
+    equation: `${fracHTML(`x ${a8 >= 0 ? '+ ' + a8 : '− ' + Math.abs(a8)}`, b8)} − ${fracHTML(`x ${c8 >= 0 ? '− ' + c8 : '+ ' + Math.abs(c8)}`, d8)} = ${e8}`,
+    task: `Найди корень уравнения.`,
+    correct: String(x8),
+    formulaHTML: `Умножим на ${lcm8}:<br>${d8}(x ${a8 >= 0 ? '+ ' + a8 : '− ' + Math.abs(a8)}) − ${b8}(x ${c8 >= 0 ? '− ' + c8 : '+ ' + Math.abs(c8)}) = ${right8}<br>x = ${x8}`,
+    formulaText: `x = ${x8}`,
+    explanation: `Умножим обе части на ${lcm8}: ${d8}(x ${a8 >= 0 ? '+' : '−'} ${Math.abs(a8)}) − ${b8}(x ${c8 >= 0 ? '−' : '+'} ${Math.abs(c8)}) = ${right8}. Раскроем и приведём подобные. Получим x = ${x8}.`
   });
 
-  // ---------- Q9: Работа двух рабочих ----------
-  const detailA9 = randInt(3, 7);
-  const detailB9 = detailA9 + randInt(2, 5);
-  const hours9 = randInt(4, 8);
-  const total9 = (detailA9 + detailB9) * hours9;
+  // ---------- Q9 (П): Задача на движение ----------
+  const v1 = randInt(40, 80);
+  const v2 = randInt(30, 70);
+  const t9 = randInt(2, 5);
+  const S9 = (v1 + v2) * t9;
+  const sumV9 = v1 + v2;
   questions.push({
-    topic: 'Работа',
-    text: `Два рабочих за ${hours9} часов вместе изготовили ${total9} деталей. Первый рабочий за час делает ${detailA9} деталей.`,
-    task: `Сколько деталей в час делает второй рабочий?`,
-    correct: String(detailB9),
-    equation: `${detailA9} · ${hours9} + x · ${hours9} = ${total9}  →  x = ${detailB9}`,
-    explanation: `Пусть второй делает x деталей в час. За ${hours9} ч первый сделал ${detailA9}·${hours9} = ${detailA9*hours9} деталей, второй — ${hours9}x. Всего: ${detailA9*hours9} + ${hours9}x = ${total9}. Решаем: ${hours9}x = ${total9 - detailA9*hours9}, x = ${detailB9} дет./ч.`
+    level: 'advanced',
+    topic: 'Задача на движение',
+    text: `Из двух пунктов, расстояние между которыми ${S9} км, одновременно навстречу друг другу выехали два автомобиля. Скорость первого — ${v1} км/ч, скорость второго — ${v2} км/ч.`,
+    equation: `${v1}t + ${v2}t = ${S9}`,
+    task: `Через сколько часов они встретятся?`,
+    correct: String(t9),
+    formulaHTML: `(${v1} + ${v2})t = ${S9}<br>${sumV9}t = ${S9}<br>t = ${fracHTML(S9, sumV9)} = ${t9}`,
+    formulaText: `${sumV9}t = ${S9}, t = ${fracText(S9, sumV9)} = ${t9}`,
+    explanation: `Составим уравнение: ${v1}t + ${v2}t = ${S9}. Приведём подобные: ${sumV9}t = ${S9}. Отсюда t = ${fracText(S9, sumV9)} = ${t9} ч.`
   });
 
-  // ---------- Q10: Две бочки ----------
-  const y10 = randInt(15, 40);
-  const N10 = randInt(5, 15);
-  const M10 = randInt(3, 10);
-  const x10 = y10 + N10 + M10;
-  const result10 = x10 - N10;
+  // ================= ВЫСОКИЙ УРОВЕНЬ (1 задание) =================
+
+  // ---------- Q10 (В): Сложное уравнение ----------
+  // a(x + b) − c(d − x) = e(x + f) + g
+  // (a + c - e)x = e*f + g - a*b - c*d
+  const a10 = randInt(3, 6);
+  const c10 = randInt(2, 5);
+  const e10 = randInt(1, a10 + c10 - 2);
+  const x10 = randInt(-5, 6);
+  const b10 = randInt(1, 5);
+  const d10 = randInt(1, 5);
+  const f10 = randInt(1, 5);
+  const coefX10 = a10 + c10 - e10;
+  const g10 = coefX10 * x10 - a10 * b10 - c10 * d10 - e10 * f10;
+  const right10 = e10 * f10 + g10 - a10 * b10 + c10 * d10;
   questions.push({
-    topic: 'Части',
-    text: `В двух бочках было ${x10} л и ${y10} л воды. Из первой бочки отлили ${N10} л, а во вторую добавили ${M10} л — после этого в бочках стало воды поровну.`,
-    task: `Сколько литров воды стало в каждой бочке?`,
-    correct: String(result10),
-    equation: `${x10} − ${N10} = ${y10} + ${M10} = ${result10}`,
-    explanation: `В первой бочке стало: ${x10} − ${N10} = ${result10} л. Во второй: ${y10} + ${M10} = ${y10 + M10} л. Проверка: ${result10} = ${y10 + M10} ✓. Ответ: ${result10} л.`
+    level: 'high',
+    topic: 'Сложное уравнение',
+    text: `Реши уравнение:`,
+    equation: `${a10}(x + ${b10}) − ${c10}(${d10} − x) = ${e10}(x + ${f10}) + ${g10}`,
+    task: `Найди корень уравнения.`,
+    correct: String(x10),
+    formulaHTML: `${a10}x + ${a10*b10} − ${c10*d10} + ${c10}x = ${e10}x + ${e10*f10} + ${g10}<br>${coefX10}x = ${right10}<br>x = ${fracHTML(right10, coefX10)} = ${x10}`,
+    formulaText: `${coefX10}x = ${right10}, x = ${fracText(right10, coefX10)} = ${x10}`,
+    explanation: `Раскроем скобки: ${a10}x + ${a10*b10} − ${c10*d10} + ${c10}x = ${e10}x + ${e10*f10} + ${g10}. Перенесём x влево, числа вправо: ${coefX10}x = ${right10}. Отсюда x = ${fracText(right10, coefX10)} = ${x10}.`
   });
 
   return questions;
@@ -492,9 +616,20 @@ let questions = [];
 let current = 0;
 let score = 0;
 let answers = [];
-let startTime = null;
+let startTime = new Date();
 let endTime = null;
 let timerInterval = null;
+
+function levelName(level) {
+  if (level === 'base') return 'Базовый';
+  if (level === 'advanced') return 'Повышенный';
+  return 'Высокий';
+}
+function levelClass(level) {
+  if (level === 'base') return 'level-base';
+  if (level === 'advanced') return 'level-advanced';
+  return 'level-high';
+}
 
 // ============ ЭКРАНЫ ============
 const content = document.getElementById('content');
@@ -502,9 +637,16 @@ const progressWrap = document.getElementById('progressWrap');
 const timerEl = document.getElementById('timer');
 const timerValue = document.getElementById('timerValue');
 
+function startGlobalTimer() {
+  timerEl.style.display = 'inline-block';
+  timerInterval = setInterval(() => {
+    const elapsed = Math.floor((Date.now() - startTime.getTime()) / 1000);
+    timerValue.textContent = formatTime(elapsed);
+  }, 1000);
+}
+
 function showRegistration() {
   progressWrap.style.display = 'none';
-  timerEl.style.display = 'none';
   content.innerHTML = `
     <div class="reg-form">
       <h2 style="margin-bottom:8px; text-align:center;">📝 Регистрация</h2>
@@ -525,7 +667,12 @@ function showRegistration() {
         <button class="btn btn-primary" id="startBtn">Начать работу →</button>
       </div>
       <div class="notice">
-        ⚠️ Тебе предстоит решить <strong>10 задач</strong> на составление линейных уравнений. Отвечай только числом (без единиц измерения). После завершения файл со статистикой будет <strong>автоматически скачан</strong> на твоё устройство.
+        ⚠️ Тебе предстоит решить <strong>10 заданий</strong> по теме «Линейные уравнения»:<br>
+        • <span class="structure-badge level-base">Базовый: 6 заданий</span><br>
+        • <span class="structure-badge level-advanced">Повышенный: 3 задания</span><br>
+        • <span class="structure-badge level-high">Высокий: 1 задание</span><br><br>
+        Отвечай только числом. После завершения файл со статистикой будет <strong>автоматически скачан</strong>.<br><br>
+        ⏱ <strong>Время отсчитывается с момента открытия страницы</strong>.
       </div>
     </div>
   `;
@@ -560,19 +707,12 @@ function startTest() {
   score = 0;
   answers = [];
 
-  startTime = new Date();
   progressWrap.style.display = 'block';
-  timerEl.style.display = 'inline-block';
-  timerInterval = setInterval(() => {
-    const elapsed = Math.floor((Date.now() - startTime.getTime()) / 1000);
-    timerValue.textContent = formatTime(elapsed);
-  }, 1000);
-
   renderQuestion();
 }
 
 function updateProgress() {
-  document.getElementById('progressText').textContent = `Задача ${current + 1} из ${questions.length}`;
+  document.getElementById('progressText').textContent = `Задание ${current + 1} из ${questions.length}`;
   document.getElementById('scoreText').textContent = `Баллы: ${score}`;
   document.getElementById('progressFill').style.width = `${(current / questions.length) * 100}%`;
 }
@@ -583,13 +723,15 @@ function renderQuestion() {
 
   let html = `<div class="question">
     <div>
-      <span class="q-number">Задача ${current + 1}</span>
+      <span class="q-number">Задание ${current + 1}</span>
+      <span class="q-level ${levelClass(q.level)}">${levelName(q.level)}</span>
       <span class="q-topic">${q.topic}</span>
     </div>
     <div class="q-text">${q.text}</div>
+    <div class="q-equation">${q.equation}</div>
     <div class="q-task">🎯 ${q.task}</div>
     <input type="text" class="input-answer" id="userInput" placeholder="Введи числовой ответ..." autocomplete="off">
-    <div class="input-hint">Запиши только число (без единиц измерения).</div>
+    <div class="input-hint">Запиши только число.</div>
     <div class="btn-row">
       <button class="btn btn-primary" id="checkBtn" disabled>Проверить</button>
     </div>
@@ -626,16 +768,17 @@ function checkAnswer() {
     correct: isCorrect,
     userAnswer,
     correctAnswer: q.correct,
-    question: `${q.text} ${q.task}`,
+    question: `${q.text} ${q.equation} ${q.task}`,
     topic: q.topic,
-    equation: q.equation
+    level: q.level,
+    formula: q.formulaText
   });
 
   const feedback = document.getElementById('feedback');
   feedback.className = 'feedback ' + (isCorrect ? 'correct' : 'wrong');
   feedback.innerHTML = `<strong>${isCorrect ? '✅ Верно!' : '❌ Неверно'}</strong>
     ${!isCorrect ? `Твой ответ: ${userAnswer}. Правильный ответ: <strong>${q.correct}</strong>.<br>` : ''}
-    <div class="equation">${q.equation}</div><br>
+    <div class="formula">${q.formulaHTML}</div><br>
     ${q.explanation}`;
 
   const btnRow = document.querySelector('.btn-row');
@@ -653,9 +796,15 @@ function buildFileContent() {
   const elapsedSec = Math.floor((endTime - startTime) / 1000);
   const percent = (score / questions.length) * 100;
 
+  const byLevel = { base: { total: 0, correct: 0 }, advanced: { total: 0, correct: 0 }, high: { total: 0, correct: 0 } };
+  answers.forEach(a => {
+    byLevel[a.level].total++;
+    if (a.correct) byLevel[a.level].correct++;
+  });
+
   let c = `========================================\n`;
   c += `  РАБОЧИЙ ЛИСТ — СТАТИСТИКА\n`;
-  c += `  Тема: Задачи на составление линейных уравнений\n`;
+  c += `  Тема: Линейные уравнения\n`;
   c += `  Класс: 7\n`;
   c += `========================================\n\n`;
   c += `УЧЕНИК\n`;
@@ -663,20 +812,26 @@ function buildFileContent() {
   c += `  Имя:     ${student.firstName}\n`;
   c += `\n`;
   c += `ВРЕМЯ ВЫПОЛНЕНИЯ\n`;
-  c += `  Начало:       ${formatDateTime(startTime)}\n`;
-  c += `  Окончание:    ${formatDateTime(endTime)}\n`;
-  c += `  Длительность: ${formatTime(elapsedSec)}\n`;
+  c += `  Страница открыта: ${formatDateTime(startTime)}\n`;
+  c += `  Работа завершена: ${formatDateTime(endTime)}\n`;
+  c += `  Общее время:      ${formatTime(elapsedSec)}\n`;
+  c += `  (включая время регистрации)\n`;
   c += `\n`;
-  c += `РЕЗУЛЬТАТ\n`;
+  c += `ОБЩИЙ РЕЗУЛЬТАТ\n`;
   c += `  Правильных ответов: ${score} из ${questions.length}\n`;
   c += `  Процент: ${percent}%\n`;
+  c += `\n`;
+  c += `РЕЗУЛЬТАТЫ ПО УРОВНЯМ\n`;
+  c += `  Базовый (6 заданий):        ${byLevel.base.correct} / ${byLevel.base.total}\n`;
+  c += `  Повышенный (3 задания):     ${byLevel.advanced.correct} / ${byLevel.advanced.total}\n`;
+  c += `  Высокий (1 задание):        ${byLevel.high.correct} / ${byLevel.high.total}\n`;
   c += `\n`;
   c += `ДЕТАЛИЗАЦИЯ ОТВЕТОВ\n`;
   c += `----------------------------------------\n`;
   answers.forEach((a, i) => {
-    c += `\nЗадача ${i + 1} [${a.topic}]:\n`;
+    c += `\nЗадание ${i + 1} [${levelName(a.level)} / ${a.topic}]:\n`;
     c += `  ${a.question}\n`;
-    c += `  Уравнение: ${a.equation}\n`;
+    c += `  Решение: ${a.formula}\n`;
     c += `  Ответ ученика:    ${a.userAnswer}\n`;
     c += `  Правильный ответ: ${a.correctAnswer}\n`;
     c += `  Статус: ${a.correct ? 'ВЕРНО' : 'НЕВЕРНО'}\n`;
@@ -714,17 +869,23 @@ function showResult() {
 
   const fileName = downloadResultFile();
 
+  const byLevel = { base: { total: 0, correct: 0 }, advanced: { total: 0, correct: 0 }, high: { total: 0, correct: 0 } };
+  answers.forEach(a => {
+    byLevel[a.level].total++;
+    if (a.correct) byLevel[a.level].correct++;
+  });
+
   const percent = (score / questions.length) * 100;
   let emoji, title, message;
-  if (percent === 100) { emoji = '🏆'; title = 'Превосходно!'; message = 'Все задачи решены верно! Ты отлично умеешь составлять и решать линейные уравнения.'; }
-  else if (percent >= 80) { emoji = '🎉'; title = 'Отличный результат!'; message = 'Ты хорошо владеешь методом составления уравнений. Ещё чуть-чуть — и будет идеально!'; }
-  else if (percent >= 60) { emoji = '👍'; title = 'Хороший результат'; message = 'Базовые навыки усвоены. Повтори оформление уравнений по условию задачи.'; }
-  else if (percent >= 40) { emoji = '📚'; title = 'Нужно подтянуть'; message = 'Рекомендуем повторить этапы решения текстовых задач: обозначение x, составление уравнения, решение.'; }
+  if (percent === 100) { emoji = '🏆'; title = 'Превосходно!'; message = 'Все задания решены верно! Ты отлично владеешь темой «Линейные уравнения».'; }
+  else if (percent >= 80) { emoji = '🎉'; title = 'Отличный результат!'; message = 'Ты хорошо понимаешь тему. Ещё чуть-чуть — и будет идеально!'; }
+  else if (percent >= 60) { emoji = '👍'; title = 'Хороший результат'; message = 'Базовые навыки усвоены. Повтори задания повышенного и высокого уровня.'; }
+  else if (percent >= 40) { emoji = '📚'; title = 'Нужно подтянуть'; message = 'Рекомендуем повторить правила раскрытия скобок и переноса слагаемых.'; }
   else { emoji = '💪'; title = 'Не сдавайся!'; message = 'Перечитай теорию о линейных уравнениях и попробуй ещё раз.'; }
 
   let details = answers.map((a, i) => `
     <div class="result-item">
-      <span>Задача ${i + 1} <span style="color:#718096; font-size:12px;">(${a.topic})</span></span>
+      <span>Задание ${i + 1} <span class="q-level ${levelClass(a.level)}" style="margin-left:6px; font-size:11px;">${levelName(a.level)}</span></span>
       <span class="${a.correct ? 'status-ok' : 'status-no'}">${a.correct ? '✓ Верно' : '✗ Неверно'}</span>
     </div>`).join('');
 
@@ -736,10 +897,16 @@ function showResult() {
       <div class="result-message">${message}</div>
       <div class="time-info">
         <div><strong>Ученик:</strong> ${student.lastName} ${student.firstName}</div>
-        <div><strong>Начало работы:</strong> ${formatDateTime(startTime)}</div>
-        <div><strong>Окончание:</strong> ${formatDateTime(endTime)}</div>
-        <div><strong>Время выполнения:</strong> ${formatTime(elapsedSec)}</div>
+        <div><strong>Страница открыта:</strong> ${formatDateTime(startTime)}</div>
+        <div><strong>Работа завершена:</strong> ${formatDateTime(endTime)}</div>
+        <div><strong>Общее время:</strong> ${formatTime(elapsedSec)} <span style="font-size:12px; color:#718096;">(включая регистрацию)</span></div>
         <div><strong>Результат:</strong> ${score} из ${questions.length} (${percent}%)</div>
+        <div style="margin-top:8px; border-top:1px solid #cbd5e0; padding-top:8px;">
+          <strong>По уровням:</strong><br>
+          <span class="q-level level-base">Базовый</span> ${byLevel.base.correct} / ${byLevel.base.total} &nbsp;
+          <span class="q-level level-advanced">Повышенный</span> ${byLevel.advanced.correct} / ${byLevel.advanced.total} &nbsp;
+          <span class="q-level level-high">Высокий</span> ${byLevel.high.correct} / ${byLevel.high.total}
+        </div>
       </div>
       <div class="result-details">${details}</div>
       <div class="success-notice">
@@ -756,11 +923,14 @@ function showResult() {
 
   document.getElementById('downloadAgainBtn').addEventListener('click', downloadResultFile);
   document.getElementById('restartBtn').addEventListener('click', () => {
+    startTime = new Date();
+    startGlobalTimer();
     showRegistration();
   });
 }
 
 // ============ СТАРТ ============
+startGlobalTimer();
 showRegistration();
 </script>
 </body>
